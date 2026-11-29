@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Springer Elementary Marquee Maker (256×96 JPG)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@500;800&family=Barlow+Condensed:wght@500;700&family=Bubblegum+Sans&family=Chewy&family=DynaPuff:wght@500;700&family=Fredoka:wght@400;700&family=Luckiest+Guy&family=Montserrat:wght@500;700;800&family=Oswald:wght@400;700&family=Pacifico&family=Patrick+Hand&family=Roboto+Condensed:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/stinger-logo.js" defer></script>
+  <script src="js/presets.js" defer></script>
+  <script src="js/qrcode.js" defer></script>
+  <script src="js/analyzer.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/project.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <img id="brand-logo-img" alt="" width="36" height="33">
+        </div>
+        <div>
+          <h1>Springer Stingers Marquee Maker</h1>
+          <p class="subtitle">Design or test slides before submitting to the school LED sign</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Primary">
+          <a href="index.html" class="nav-link">Milestones</a>
+          <a href="test.html" class="nav-link">Test Your Image</a>
+          <a href="studio.html" class="nav-link is-active" aria-current="page">Create Your Slide</a>
+        </nav>
+        <span class="spec-badge" title="Required hardware dimensions and file format">256 × 96 px &bull; JPG</span>
+        <button type="button" id="open-guide-btn" class="btn btn-outline btn-sm">
+          Why no tiny text or QR codes?
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TOP: OBVIOUS TWO-MODE SWITCHER -->
+    <section class="mode-switcher" aria-label="Choose workflow mode">
+      <button type="button" id="mode-create-btn" class="mode-btn is-active" data-app-mode="create" aria-pressed="true">
+        <span class="mode-badge">CREATE</span>
+        <span class="mode-copy">
+          <strong>Create a Slide</strong>
+          <span>Build a new slide with presets, text, backgrounds &amp; stickers</span>
+        </span>
+      </button>
+      <button type="button" id="mode-test-btn" class="mode-btn" data-app-mode="test" aria-pressed="false">
+        <span class="mode-badge">TEST</span>
+        <span class="mode-copy">
+          <strong>Test Existing Image</strong>
+          <span>Preview an image you already made on the 256×96 LED sign</span>
+        </span>
+      </button>
+    </section>
+
+    <!-- HERO PREVIEW CARD -->
+    <section id="preview-stage-card" class="card preview-card preview-stage-card" aria-label="Live marquee preview">
+      <div class="preview-toolbar">
+        <div class="segmented" role="group" aria-label="Preview display mode">
+          <button type="button" class="seg-btn is-active" data-preview-mode="led" aria-pressed="true">
+            LED Matrix View
+          </button>
+          <button type="button" class="seg-btn" data-preview-mode="pixel" aria-pressed="false">
+            Crisp Pixel View
+          </button>
+        </div>
+        <span id="canvas-interaction-hint" class="preview-hint">
+          Click any text or sticker to drag or rotate
+        </span>
+        <div class="preview-toolbar-actions">
+          <label id="sticky-preview-label" class="checkbox-pill checkbox-pill-sm sticky-preview-toggle" title="Keep the sign preview pinned at the top while scrolling">
+            <input type="checkbox" id="sticky-preview-toggle">
+            <span>Stick preview on scroll</span>
+          </label>
+          <button type="button" id="reset-btn" class="btn btn-ghost btn-sm" title="Reset to starter Springer Stingers slide">
+            Reset Slide
+          </button>
+        </div>
+      </div>
+
+      <div id="marquee-bezel" class="marquee-bezel">
+        <div class="marquee-screen-wrap">
+          <canvas
+            id="display-canvas"
+            width="1024"
+            height="384"
+            tabindex="0"
+            aria-label="Interactive 256 by 96 marquee preview. Click any text line or sticker to drag or rotate it, or use arrow keys to nudge."
+          ></canvas>
+        </div>
+        <div class="bezel-footer">
+          <span>SPRINGER ELEMENTARY STINGERS LED SIGN</span>
+          <span>256 × 96 PIXELS</span>
+        </div>
+      </div>
+
+      <!-- CONTEXTUAL SELECTION BAR (Create Mode when text or sticker is selected) -->
+      <div id="quick-selection-bar" class="quick-selection-bar" hidden>
+        <div class="quick-sel-title">
+          <span class="quick-sel-dot" aria-hidden="true"></span>
+          <strong id="quick-sel-label">Selected Item</strong>
+        </div>
+
+        <div class="quick-sel-controls">
+          <label id="quick-size-wrap" class="quick-slider-item" hidden>
+            <span>Size: <strong id="quick-size-val">42px</strong></span>
+            <input type="range" id="quick-size" min="12" max="260" step="1" value="42">
+          </label>
+
+          <span id="quick-rotate-wrap" class="quick-rotate-wrap">
+            <label class="quick-slider-item">
+              <span>Rotate: <strong id="quick-rotate-val">0°</strong></span>
+              <input type="range" id="quick-rotate" min="-180" max="180" step="1" value="0">
+            </label>
+            <button type="button" id="quick-rotate-reset" class="btn btn-outline btn-sm">0°</button>
+          </span>
+
+          <button type="button" id="quick-edit-qr-btn" class="btn btn-outline btn-sm" hidden>Edit QR</button>
+          <button type="button" id="quick-center-btn" class="btn btn-outline btn-sm">Center</button>
+
+          <span id="quick-layer-wrap" class="quick-layer-actions" hidden>
+            <button type="button" id="quick-front-btn" class="btn btn-outline btn-sm">Bring Front</button>
+            <button type="button" id="quick-back-btn" class="btn btn-outline btn-sm">Send Back</button>
+          </span>
+
+          <button type="button" id="quick-delete-btn" class="btn btn-danger btn-sm" hidden>Delete</button>
+          <button type="button" id="quick-deselect-btn" class="btn btn-ghost btn-sm">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPACT UTILITY STRIP: 1:1 SIZE + READABILITY CHECKS + EXPORT -->
+    <section class="card preview-utility-card" aria-label="Actual size preview, readability checks, and export">
+      <div class="preview-utility-bar">
+        <div class="actual-size-box">
+          <div class="actual-canvas-frame">
+            <canvas id="actual-canvas" width="256" height="96" aria-label="Actual 1 to 1 size 256 by 96 pixel preview"></canvas>
+          </div>
+          <div class="actual-size-label">
+            <strong>Actual 1:1 Size (256 × 96)</strong>
+            <span>Each pixel is one physical LED cluster.</span>
+          </div>
+        </div>
+
+        <div class="checks-box" aria-label="Readability checks">
+          <ul id="checks-list" class="checks-list" aria-live="polite"></ul>
+        </div>
+
+        <div class="export-box">
+          <button type="button" id="download-btn" class="btn btn-primary btn-lg">
+            <span id="download-btn-label">Download 256×96 JPG</span>
+            <span id="file-size-badge" class="file-size-pill">~18 KB</span>
+          </button>
+          <p class="filename-row">
+            File: <code id="filename-preview">go-stingers-256x96.jpg</code>
+          </p>
+          <details class="export-options">
+            <summary>JPG Quality Options</summary>
+            <div class="control-row">
+              <label for="jpg-quality">
+                Image Quality: <strong id="jpg-quality-val">95%</strong>
+              </label>
+              <input type="range" id="jpg-quality" min="85" max="100" step="1" value="95">
+            </div>
+          </details>
+          <div id="project-file-box" class="project-file-box">
+            <div class="project-file-actions">
+              <button type="button" id="save-project-btn" class="btn btn-outline btn-sm" title="Download an editable .marquee.json file to your computer">
+                Save Editable File
+              </button>
+              <button type="button" id="open-project-btn" class="btn btn-outline btn-sm" title="Open a saved .marquee.json file to continue editing">
+                Open Saved File
+              </button>
+              <input type="file" id="open-project-input" accept=".json,.marquee.json,application/json" class="sr-only">
+            </div>
+            <p class="project-file-hint">
+              Saves text, stickers &amp; QR on your computer (100% local) so you can edit later.
+            </p>
+            <p id="project-status" class="project-status" role="status" aria-live="polite" hidden></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEST EXISTING IMAGE MODE PANEL -->
+    <section id="test-mode-panel" class="card test-mode-panel" aria-label="Test existing image" hidden>
+      <div class="panel-intro">
+        <div>
+          <h2>Test an Existing Image</h2>
+          <p>Upload a slide or flyer you already made (Canva, PowerPoint, Photoshop, etc.) to see how it actually reads at 256 × 96 LED resolution, and export a ready-to-submit JPG.</p>
+        </div>
+      </div>
+
+      <div id="test-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload existing image by clicking or dropping a file">
+        <input type="file" id="test-file-input" accept="image/*" class="sr-only">
+        <strong>Choose or Drop Your Finished Image</strong>
+        <span>PNG, JPG, WebP, or GIF &bull; Or drop directly onto the sign above</span>
+      </div>
+
+      <div id="test-image-controls" class="bg-image-controls" hidden>
+        <div class="test-meta-row">
+          <span id="test-image-meta" class="meta-pill">image.png</span>
+          <div class="test-meta-actions">
+            <button type="button" id="test-center-btn" class="btn btn-outline btn-sm">Center &amp; Reset Zoom</button>
+            <button type="button" id="test-remove-btn" class="btn btn-danger btn-sm">Remove Image</button>
+          </div>
+        </div>
+
+        <div class="control-grid three-col">
+          <div class="field">
+            <label for="test-fit">Resize Mode</label>
+            <select id="test-fit">
+              <option value="contain">Fit Whole Image Inside</option>
+              <option value="cover">Fill &amp; Crop (No Bars)</option>
+              <option value="stretch">Stretch to 256×96</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="field-label">Quick Resize</span>
+            <div class="bg-quick-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-test-quick="fit-w">Fit Width</button>
+              <button type="button" class="btn btn-outline btn-sm" data-test-quick="fit-h">Fit Height</button>
+              <button type="button" class="btn btn-outline btn-sm" data-test-quick="stretch">Stretch 256×96</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="test-bg-color">Backdrop Fill (Sidebars)</label>
+            <div class="test-bg-fill-row">
+              <input type="color" id="test-bg-color" value="#000000" title="Backdrop fill color">
+              <button type="button" class="btn btn-outline btn-sm" data-test-bg-color="#000000">Black</button>
+              <button type="button" class="btn btn-outline btn-sm" data-test-bg-color="#ffffff">White</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="test-zoom-wrap" class="control-row">
+          <label for="test-zoom">Resize / Scale: <strong id="test-zoom-val">100%</strong></label>
+          <input type="range" id="test-zoom" min="0.2" max="4" step="0.02" value="1">
+        </div>
+
+        <div class="bg-unlock-row">
+          <label class="checkbox-pill">
+            <input type="checkbox" id="test-unlock-aspect">
+            <span>Resize Width &amp; Height separately (unlock aspect ratio)</span>
+          </label>
+        </div>
+
+        <div id="test-scale-xy-wrap" class="control-grid two-col" hidden>
+          <div class="control-row">
+            <label for="test-scale-x">Width Scale: <strong id="test-scale-x-val">100%</strong></label>
+            <input type="range" id="test-scale-x" min="0.2" max="4" step="0.02" value="1">
+          </div>
+          <div class="control-row">
+            <label for="test-scale-y">Height Scale: <strong id="test-scale-y-val">100%</strong></label>
+            <input type="range" id="test-scale-y" min="0.2" max="4" step="0.02" value="1">
+          </div>
+        </div>
+
+        <div class="control-grid two-col">
+          <div class="control-row">
+            <label for="test-offset-x">Pan X: <strong id="test-offset-x-val">0 px</strong></label>
+            <input type="range" id="test-offset-x" min="-220" max="220" step="1" value="0">
+          </div>
+          <div class="control-row">
+            <label for="test-offset-y">Pan Y: <strong id="test-offset-y-val">0 px</strong></label>
+            <input type="range" id="test-offset-y" min="-120" max="120" step="1" value="0">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATE MODE CONTROLS -->
+    <section id="create-mode-panel" class="card controls-card" aria-label="Slide design controls">
+      <div class="tabs-bar" role="tablist" aria-label="Design sections">
+        <button type="button" role="tab" id="tab-presets" aria-controls="panel-presets" aria-selected="true" class="tab-btn is-active">
+          1. Presets
+        </button>
+        <button type="button" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false" class="tab-btn">
+          2. Text
+        </button>
+        <button type="button" role="tab" id="tab-background" aria-controls="panel-background" aria-selected="false" class="tab-btn">
+          3. Background
+        </button>
+        <button type="button" role="tab" id="tab-stickers" aria-controls="panel-stickers" aria-selected="false" class="tab-btn">
+          4. Stickers &amp; Logos
+        </button>
+        <button type="button" role="tab" id="tab-qr" aria-controls="panel-qr" aria-selected="false" class="tab-btn">
+          5. QR Code
+        </button>
+      </div>
+
+      <!-- TAB 1: PRESETS -->
+      <div id="panel-presets" role="tabpanel" aria-labelledby="tab-presets" class="tab-panel is-active">
+        <p class="helper-text">
+          Pick a bright or dark template built for passing cars, then customize text, colors, and Stinger stickers.
+        </p>
+        <div id="presets-grid" class="presets-grid"></div>
+      </div>
+
+      <!-- TAB 2: TEXT -->
+      <div id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="tab-panel" hidden>
+        <div class="text-toolbar-row">
+          <div class="field">
+            <label for="font-select">Font (All Lines)</label>
+            <select id="font-select"></select>
+          </div>
+          <div class="field">
+            <span class="field-label">Alignment</span>
+            <div class="segmented full-width" role="group" aria-label="Text horizontal alignment">
+              <button type="button" class="seg-btn" data-align="left" aria-pressed="false">Left</button>
+              <button type="button" class="seg-btn is-active" data-align="center" aria-pressed="true">Center</button>
+              <button type="button" class="seg-btn" data-align="right" aria-pressed="false">Right</button>
+            </div>
+          </div>
+          <div class="toggle-row inline-toggles">
+            <label class="checkbox-pill">
+              <input type="checkbox" id="auto-fit" checked>
+              <span>Auto-fit width</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="text-outline">
+              <span>Contrast outline</span>
+            </label>
+            <button type="button" id="reset-text-transforms-btn" class="btn btn-outline btn-sm">
+              Reset All Positions &amp; Angles
+            </button>
+          </div>
+        </div>
+
+        <div class="lines-header-bar">
+          <button type="button" id="add-line-btn" class="btn btn-primary btn-sm">+ Add Text Line</button>
+          <span id="line-count-hint" class="helper-text lines-count-hint">
+            3 of 6 lines &bull; Press Enter inside a line to split or add below
+          </span>
+        </div>
+
+        <p class="helper-text">
+          Tip: Click any line directly on the sign preview above to drag-move it, or drag its gold top handle to rotate it.
+        </p>
+
+        <div id="lines-stack" class="lines-stack" aria-label="Text lines list"></div>
+      </div>
+
+      <!-- TAB 3: BACKGROUND -->
+      <div id="panel-background" role="tabpanel" aria-labelledby="tab-background" class="tab-panel" hidden>
+        <div class="panel-two-col">
+          <div class="sub-section">
+            <h3>Background Colors &amp; Accent</h3>
+            <div class="control-grid two-col">
+              <div class="field">
+                <label for="bg-style">Fill Style</label>
+                <select id="bg-style">
+                  <option value="solid">Solid Color</option>
+                  <option value="gradient">2-Color Gradient</option>
+                </select>
+              </div>
+              <div class="field" id="bg-grad-dir-wrap" hidden>
+                <label for="bg-grad-dir">Gradient Direction</label>
+                <select id="bg-grad-dir">
+                  <option value="horizontal">Left &rarr; Right</option>
+                  <option value="vertical">Top &rarr; Bottom</option>
+                  <option value="diagonal">Diagonal</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="motif-select">Border / Accent</label>
+                <select id="motif-select">
+                  <option value="none">None</option>
+                  <option value="border">Outer Frame</option>
+                  <option value="top-bar">Top &amp; Bottom Bars</option>
+                  <option value="confetti">Confetti Dots</option>
+                  <option value="sparkles">Sparkle Stars</option>
+                  <option value="hearts">Corner Hearts</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="color-pickers-row">
+              <div class="field">
+                <label for="bg-color">Primary Color</label>
+                <div class="color-input-combo">
+                  <input type="color" id="bg-color" value="#15803d">
+                  <div id="bg-swatches" class="swatch-strip" aria-label="Quick background colors"></div>
+                </div>
+              </div>
+              <div class="field" id="bg-color2-wrap" hidden>
+                <label for="bg-color2">Gradient Second Color</label>
+                <div class="color-input-combo">
+                  <input type="color" id="bg-color2" value="#0b4f26">
+                  <div id="bg-swatches-2" class="swatch-strip" aria-label="Quick gradient second colors"></div>
+                </div>
+              </div>
+              <div class="field" id="motif-color-wrap" hidden>
+                <label for="motif-color">Border / Accent Color</label>
+                <div class="color-input-combo">
+                  <input type="color" id="motif-color" value="#ffd60a">
+                  <div id="motif-swatches" class="swatch-strip" aria-label="Quick accent colors"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <h3>Optional Photo Behind Text</h3>
+            <p class="helper-text">
+              Add a photo or graphic behind your slide text. (To preview a finished image with no text, use <strong>Test Existing Image</strong> above.)
+            </p>
+            <div id="bg-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload background image by clicking or dropping a file">
+              <input type="file" id="bg-file-input" accept="image/*" class="sr-only">
+              <strong>Choose or Drop Background Photo</strong>
+              <span>PNG, JPG, WebP, or GIF</span>
+            </div>
+
+            <div id="bg-image-controls" class="bg-image-controls" hidden>
+              <div class="bg-meta-row">
+                <span id="bg-image-meta" class="meta-pill">image.png</span>
+                <div class="test-meta-actions">
+                  <button type="button" id="bg-center-btn" class="btn btn-outline btn-sm">Center &amp; Reset Size</button>
+                  <button type="button" id="bg-remove-btn" class="btn btn-danger btn-sm">Remove Photo</button>
+                </div>
+              </div>
+
+              <div class="control-grid two-col">
+                <div class="field">
+                  <label for="bg-fit">Resize Mode</label>
+                  <select id="bg-fit">
+                    <option value="cover">Fill &amp; Crop (No Bars)</option>
+                    <option value="contain">Fit Whole Image Inside</option>
+                    <option value="stretch">Stretch to 256×96</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <span class="field-label">Quick Resize</span>
+                  <div class="bg-quick-actions">
+                    <button type="button" class="btn btn-outline btn-sm" data-bg-quick="fit-w">Fit Width</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-bg-quick="fit-h">Fit Height</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-bg-quick="stretch">Stretch 256×96</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="bg-zoom-wrap" class="control-row">
+                <label for="bg-zoom">Resize / Scale: <strong id="bg-zoom-val">100%</strong></label>
+                <input type="range" id="bg-zoom" min="0.2" max="4" step="0.02" value="1">
+              </div>
+
+              <div class="bg-unlock-row">
+                <label class="checkbox-pill">
+                  <input type="checkbox" id="bg-unlock-aspect">
+                  <span>Resize Width &amp; Height separately (unlock aspect ratio)</span>
+                </label>
+              </div>
+
+              <div id="bg-scale-xy-wrap" class="control-grid two-col" hidden>
+                <div class="control-row">
+                  <label for="bg-scale-x">Width Scale: <strong id="bg-scale-x-val">100%</strong></label>
+                  <input type="range" id="bg-scale-x" min="0.2" max="4" step="0.02" value="1">
+                </div>
+                <div class="control-row">
+                  <label for="bg-scale-y">Height Scale: <strong id="bg-scale-y-val">100%</strong></label>
+                  <input type="range" id="bg-scale-y" min="0.2" max="4" step="0.02" value="1">
+                </div>
+              </div>
+
+              <div class="control-grid two-col">
+                <div class="control-row">
+                  <label for="bg-offset-x">Horizontal Pan: <strong id="bg-offset-x-val">0 px</strong></label>
+                  <input type="range" id="bg-offset-x" min="-220" max="220" step="1" value="0">
+                </div>
+                <div class="control-row">
+                  <label for="bg-offset-y">Vertical Pan: <strong id="bg-offset-y-val">0 px</strong></label>
+                  <input type="range" id="bg-offset-y" min="-120" max="120" step="1" value="0">
+                </div>
+              </div>
+              <div class="control-row">
+                <label for="bg-scrim">Darken Photo Behind Text: <strong id="bg-scrim-val">35%</strong></label>
+                <input type="range" id="bg-scrim" min="0" max="85" step="5" value="35">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: STICKERS & LOGOS -->
+      <div id="panel-stickers" role="tabpanel" aria-labelledby="tab-stickers" class="tab-panel" hidden>
+        <div class="panel-two-col">
+          <div class="sub-section">
+            <h3>Add Built-in Stickers</h3>
+            <div id="builtin-stickers-grid" class="stickers-grid"></div>
+
+            <h3 class="sub-heading-spaced">Upload Transparent PNG / Logo</h3>
+            <div id="overlay-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload PNG sticker or logo by clicking or dropping a file">
+              <input type="file" id="overlay-file-input" accept="image/png,image/*" class="sr-only">
+              <strong>Choose or Drop a PNG Sticker / Logo</strong>
+              <span>Drag or rotate directly on the preview sign</span>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <h3>Active Stickers on Sign</h3>
+            <div id="active-overlays-list" class="active-overlays-list">
+              <p class="empty-note">No stickers added yet.</p>
+            </div>
+
+            <div id="selected-overlay-controls" class="selected-overlay-controls" hidden>
+              <p id="ov-qr-lock-note" class="qr-lock-note" hidden>
+                QR code size &amp; angle are pixel-locked (0°) to prevent grey blur — customize in <strong>5. QR Code</strong>.
+              </p>
+              <div id="ov-transform-row" class="control-grid two-col">
+                <div class="control-row">
+                  <label for="ov-size">Sticker Size: <strong id="ov-size-val">42 px</strong></label>
+                  <input type="range" id="ov-size" min="12" max="260" step="1" value="42">
+                </div>
+                <div class="control-row">
+                  <label for="ov-rotate">Rotate: <strong id="ov-rotate-val">0°</strong></label>
+                  <input type="range" id="ov-rotate" min="-180" max="180" step="1" value="0">
+                </div>
+              </div>
+              <div class="control-grid two-col">
+                <div class="control-row">
+                  <label for="ov-x">X Position: <strong id="ov-x-val">128</strong></label>
+                  <input type="range" id="ov-x" min="0" max="256" step="1" value="128">
+                </div>
+                <div class="control-row">
+                  <label for="ov-y">Y Position: <strong id="ov-y-val">48</strong></label>
+                  <input type="range" id="ov-y" min="0" max="96" step="1" value="48">
+                </div>
+              </div>
+              <div class="nudge-toolbar">
+                <div class="nudge-pad" role="group" aria-label="Nudge sticker position">
+                  <button type="button" class="btn btn-outline btn-sm" data-nudge="left" aria-label="Move left">&larr;</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-nudge="up" aria-label="Move up">&uarr;</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-nudge="down" aria-label="Move down">&darr;</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-nudge="right" aria-label="Move right">&rarr;</button>
+                </div>
+                <div class="overlay-actions">
+                  <button type="button" id="ov-center-btn" class="btn btn-outline btn-sm">Center</button>
+                  <button type="button" id="ov-front-btn" class="btn btn-outline btn-sm">Bring Front</button>
+                  <button type="button" id="ov-back-btn" class="btn btn-outline btn-sm">Send Back</button>
+                  <button type="button" id="ov-delete-btn" class="btn btn-danger btn-sm">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: PIXEL-LOCKED QR CODE -->
+      <div id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" class="tab-panel" hidden>
+        <div class="panel-two-col">
+          <div class="sub-section">
+            <h3>Generate Pixel-Locked QR Code</h3>
+            <p class="helper-text">
+              Draws squares at exact whole pixels (zero anti-aliasing grey) and sets JPG export quality to 100%. Keep links short so each square gets 3×3 LEDs.
+            </p>
+
+            <div class="field">
+              <label for="qr-url">Link / URL to Encode</label>
+              <div class="line-input-row">
+                <input type="url" id="qr-url" maxlength="200" placeholder="https://springerpta.org/go" value="https://springerpta.org">
+                <button type="button" id="qr-clear-btn" class="btn btn-ghost btn-sm" aria-label="Clear QR link">Clear</button>
+              </div>
+            </div>
+
+            <div class="qr-toggle-wrap">
+              <label class="checkbox-pill">
+                <input type="checkbox" id="qr-uppercase" checked>
+                <span>Uppercase URL for bigger squares</span>
+              </label>
+              <span class="safe-hint">Domain names ignore case, e.g. <code>SPRINGERPTA.ORG</code>. Uncheck for case-sensitive short links like <code>bit.ly/AbC</code>.</span>
+            </div>
+
+            <div class="control-grid two-col qr-options-grid">
+              <div class="field">
+                <span class="field-label">Square Size</span>
+                <div class="segmented full-width" role="group" aria-label="QR square pixel scale">
+                  <button type="button" class="seg-btn is-active" data-qr-scale="auto" aria-pressed="true">Auto</button>
+                  <button type="button" class="seg-btn" data-qr-scale="3" aria-pressed="false">3×3 px</button>
+                  <button type="button" class="seg-btn" data-qr-scale="2" aria-pressed="false">2×2 px</button>
+                  <button type="button" class="seg-btn" data-qr-scale="1" aria-pressed="false">1×1 px</button>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">White Border</span>
+                <div class="segmented full-width" role="group" aria-label="QR quiet zone border width">
+                  <button type="button" class="seg-btn is-active" data-qr-qz="auto" aria-pressed="true">Auto</button>
+                  <button type="button" class="seg-btn" data-qr-qz="4" aria-pressed="false">4 sq</button>
+                  <button type="button" class="seg-btn" data-qr-qz="3" aria-pressed="false">3 sq</button>
+                  <button type="button" class="seg-btn" data-qr-qz="2" aria-pressed="false">2 sq</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field qr-ecc-field">
+              <label for="qr-ecc">Error Recovery</label>
+              <select id="qr-ecc">
+                <option value="L">L — Biggest Squares (Recommended)</option>
+                <option value="M">M — Medium Error Recovery</option>
+              </select>
+            </div>
+
+            <div class="qr-primary-actions">
+              <button type="button" id="qr-add-btn" class="btn btn-primary">Add Pixel-Locked QR to Slide</button>
+              <button type="button" id="qr-remove-btn" class="btn btn-danger" hidden>Remove QR from Slide</button>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <h3>LED Resolution Readout</h3>
+            <div id="qr-specs-card" class="qr-specs-card">
+              <div class="qr-specs-top">
+                <span id="qr-status-pill" class="qr-status-pill is-ok">Optimal 3×3 LEDs/sq</span>
+                <span id="qr-version-meta" class="meta-pill">Version 1 • 21×21</span>
+              </div>
+              <p id="qr-dimensions-text" class="qr-dimensions-text">
+                87 × 87 px &bull; 3×3 px/square &bull; 4-sq white border &bull; 0° locked
+              </p>
+              <p id="qr-payload-preview" class="qr-payload-preview"></p>
+            </div>
+
+            <h3 class="sub-heading-spaced">Quick Placement &amp; Text Fit</h3>
+            <div class="qr-placement-actions">
+              <button type="button" id="qr-place-left-btn" class="btn btn-outline btn-sm">Place Left &amp; Fit Text Right</button>
+              <button type="button" id="qr-place-right-btn" class="btn btn-outline btn-sm">Place Right &amp; Fit Text Left</button>
+              <button type="button" id="qr-place-center-btn" class="btn btn-outline btn-sm">Center QR on Sign</button>
+            </div>
+
+            <p class="qr-hardware-note">
+              <strong>Real-sign testing tip:</strong> Walk-up &amp; parked pickup only (not passing cars). Adding a QR code automatically sets JPG quality to <strong>100%</strong> to minimize compression ringing around the squares.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EDUCATIONAL MODAL: WHY 256x96 & NO QR CODES -->
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-header">
+      <h2 id="guide-title">Why the School Marquee Needs Big Text (and No QR Codes)</h2>
+      <button type="button" id="close-guide-btn" class="btn btn-ghost btn-sm" aria-label="Close guide">Close</button>
+    </div>
+    <div class="dialog-body">
+      <p>
+        Our outdoor LED marquee is <strong>256 pixels wide by 96 pixels tall</strong> — about 1/10th the width of a phone screen.
+      </p>
+      <ul>
+        <li><strong>Small text turns into illegible blocks:</strong> Letters shorter than 12–14 pixels tall only have a handful of LED lights to form curves like "e", "a", and "s".</li>
+        <li><strong>Drive-by QR codes don't scan:</strong> Passing cars only see a slide for 2–3 seconds. For <em>walk-up or parked pickup</em> testing, Tab 5 (<strong>5. QR Code</strong>) can generate a pixel-locked 3×3 LED code using a short URL.</li>
+        <li><strong>Keep it under 10 words:</strong> Families drive past in 2–3 seconds. Big bold text with high contrast reads cleanly from the street.</li>
+      </ul>
+      <p class="dialog-privacy">
+        <strong>Privacy:</strong> This tool runs 100% in your web browser. Uploaded photos and logos never leave your computer or phone.
+      </p>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <p>Springer Marquee Slide Creator &bull; Runs 100% locally in your browser &bull; Exports exact 256×96 JPG</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Your Image (256×96 LED Preview) — Springer Marquee</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/storefront.css">
+  <script src="js/stinger-logo.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/presets.js" defer></script>
+  <script src="js/marquee-photo.js" defer></script>
+  <script src="js/analyzer.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/tester.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <img id="brand-logo-img" alt="" width="36" height="33">
+        </div>
+        <div>
+          <h1>Test Your Image</h1>
+          <p class="subtitle">Preview an existing Canva, ChatGPT, or Gemini image on the 256×96 LED sign</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Primary">
+          <a href="index.html" class="nav-link">Milestones</a>
+          <a href="test.html" class="nav-link is-active" aria-current="page">Test Your Image</a>
+          <a href="studio.html" class="nav-link">Create Your Slide</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace store-workspace">
+    <!-- LIVE LED SIGN PREVIEW -->
+    <section class="card preview-card" aria-label="Live marquee test preview">
+      <div class="preview-toolbar">
+        <div class="segmented" role="group" aria-label="Preview display mode">
+          <button type="button" class="seg-btn is-active" data-preview-mode="photo" aria-pressed="true">
+            On Real Sign
+          </button>
+          <button type="button" class="seg-btn" data-preview-mode="led" aria-pressed="false">
+            LED Dots
+          </button>
+          <button type="button" class="seg-btn" data-preview-mode="pixel" aria-pressed="false">
+            Crisp View
+          </button>
+        </div>
+        <span class="preview-hint">Drag &amp; drop any PNG or JPG onto the sign</span>
+      </div>
+
+      <div id="photo-preview-wrap" class="photo-preview-wrap">
+        <canvas
+          id="photo-preview-canvas"
+          class="photo-preview-canvas"
+          width="1020"
+          height="580"
+          aria-label="Preview of your image on the real Springer Elementary marquee"
+        ></canvas>
+      </div>
+
+      <div id="marquee-bezel" class="marquee-bezel" hidden>
+        <div class="marquee-screen-wrap">
+          <canvas
+            id="display-canvas"
+            width="1024"
+            height="384"
+            aria-label="256 by 96 LED sign test preview"
+          ></canvas>
+        </div>
+        <div class="bezel-footer">
+          <span>SPRINGER ELEMENTARY STINGERS LED SIGN</span>
+          <span>256 × 96 PIXELS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1:1 SIZE + CHECKS + EXPORT STRIP -->
+    <section class="card preview-utility-card" aria-label="Actual size preview, image checks, and export">
+      <div class="preview-utility-bar">
+        <div class="actual-size-box">
+          <div class="actual-canvas-frame">
+            <canvas id="actual-canvas" width="256" height="96" aria-label="Actual 1 to 1 size 256 by 96 pixel preview"></canvas>
+          </div>
+          <div class="actual-size-label">
+            <strong>Actual 1:1 Size (256 × 96)</strong>
+            <span>Check if small letters blur together.</span>
+          </div>
+        </div>
+
+        <div class="checks-box" aria-label="Image checks">
+          <ul id="checks-list" class="checks-list" aria-live="polite"></ul>
+        </div>
+
+        <div class="export-box">
+          <button type="button" id="download-btn" class="btn btn-primary btn-lg" disabled>
+            <span>Download 256×96 JPG</span>
+            <span id="file-size-badge" class="file-size-pill">256×96 JPG</span>
+          </button>
+          <p class="filename-row">
+            File: <code id="filename-preview">test-slide-256x96.jpg</code>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO-COLUMN CONTROLS & AI/CANVA TIPS -->
+    <section class="builder-grid" aria-label="Upload image and design tips">
+      <div class="card">
+        <h2 class="step-heading">1. Upload &amp; Fit Your Image</h2>
+
+        <label id="test-dropzone" class="dropzone" for="test-file-input">
+          <input type="file" id="test-file-input" accept="image/*">
+          <span class="dropzone-title">Click to choose an image (PNG, JPG, WebP)</span>
+          <span class="dropzone-sub">Runs 100% in your browser — nothing is uploaded to any server</span>
+        </label>
+
+        <div id="test-image-controls" class="deco-panel" hidden>
+          <div class="file-meta-row">
+            <span id="test-image-meta" class="meta-pill"></span>
+            <button type="button" id="test-remove-btn" class="btn btn-danger btn-sm">Remove Image</button>
+          </div>
+
+          <div class="split-controls">
+            <div class="field">
+              <label for="test-fit">Fit Mode</label>
+              <select id="test-fit">
+                <option value="contain">Fit Whole Image (Contain)</option>
+                <option value="cover">Fill Sign &amp; Crop (Cover)</option>
+                <option value="stretch">Stretch to 256×96</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="test-bg-color">Letterbox Fill Color</label>
+              <input type="color" id="test-bg-color" value="#000000">
+            </div>
+          </div>
+
+          <label id="test-zoom-wrap" class="range-field">
+            <span class="range-field-head">
+              <span>Zoom</span>
+              <span id="test-zoom-val">1.00×</span>
+            </span>
+            <input type="range" id="test-zoom" min="0.4" max="3" step="0.05" value="1">
+          </label>
+
+          <div class="split-controls">
+            <label class="range-field">
+              <span class="range-field-head">
+                <span>Move Left / Right</span>
+                <span id="test-offset-x-val">0 px</span>
+              </span>
+              <input type="range" id="test-offset-x" min="-180" max="180" step="1" value="0">
+            </label>
+            <label class="range-field">
+              <span class="range-field-head">
+                <span>Move Up / Down</span>
+                <span id="test-offset-y-val">0 px</span>
+              </span>
+              <input type="range" id="test-offset-y" min="-90" max="90" step="1" value="0">
+            </label>
+          </div>
+
+          <div>
+            <button type="button" id="test-center-btn" class="btn btn-outline btn-sm">Center Image</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="step-heading">Tips for Canva, ChatGPT &amp; Gemini</h2>
+        <p class="field-hint" style="margin-top: 0; font-size: 0.88rem;">
+          Our marquee uses a wide <strong>8:3 ratio</strong>. Designing at a square or 16:9 ratio leaves black bars or stretches faces.
+        </p>
+        <ul style="padding-left: 1.2rem; font-size: 0.88rem; margin: 0.65rem 0;">
+          <li><strong>Best Canvas Size (Canva / Slides):</strong> <code>1024 × 384 px</code> or <code>2560 × 960 px</code> (exact 8:3 wide banner).</li>
+          <li><strong>Keep Text Huge &amp; Bold:</strong> Stick to 3–8 short words with high contrast against the background.</li>
+          <li><strong>Avoid Tiny Details or QR Codes:</strong> Passing cars only see a slide for 2–3 seconds.</li>
+        </ul>
+
+        <div class="copy-helper-box" style="margin-top: 0.75rem;">
+          <span class="copy-label">Ready-Made ChatGPT / Gemini Prompt (8:3 Banner)</span>
+          <p id="ai-prompt-text" style="margin: 0.2rem 0 0.45rem; font-size: 0.82rem; color: var(--text-main);">
+            Create a bright, high-contrast outdoor LED sign banner in a wide 8:3 aspect ratio (e.g. 2560x960 pixels) for an elementary school birthday slide. Big chunky bold text saying "HAPPY 8TH BIRTHDAY MAYA!", dark or vibrant background, minimal clutter, no tiny text, leave clean space on the left for a photo or balloon.
+          </p>
+          <button type="button" id="copy-ai-prompt-btn" class="btn btn-outline btn-sm">
+            Copy Ready-Made AI Prompt
+          </button>
+          <div id="prompt-copy-feedback" class="inline-feedback" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM ACTION STRIP -->
+    <section class="card" aria-label="Next steps">
+      <div class="studio-handoff-row" style="border: none; background: transparent; padding: 0;">
+        <div>
+          <strong>Slide looks great on the LED preview?</strong>
+          <span style="display: block; font-size: 0.84rem; color: var(--text-muted);">
+            Donate $20 on PayBee or build a template slide in seconds.
+          </span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          <a id="tester-paybee-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-paybee">
+            Pay $20 on PayBee ↗
+          </a>
+          <a href="index.html" class="btn btn-outline">
+            Build a Milestone Slide →
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Springer Marquee Image Tester &bull; Runs 100% locally in your browser &bull; Exports exact 256×96 JPG</p>
+  </footer>
+</body>
+</html>

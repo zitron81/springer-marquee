@@ -235,7 +235,7 @@
       bgColor: isValidHex(s.bgColor) ? s.bgColor : '#0b4f26',
       bgColor2: isValidHex(s.bgColor2) ? s.bgColor2 : '#052e16',
       bgGradDir: pickEnum(s.bgGradDir, ['horizontal', 'vertical', 'diagonal'], 'horizontal'),
-      motif: pickEnum(s.motif, ['none', 'border', 'top-bar', 'confetti'], 'none'),
+      motif: pickEnum(s.motif, ['none', 'border', 'top-bar', 'confetti', 'sparkles', 'hearts'], 'none'),
       motifColor: isValidHex(s.motifColor) ? s.motifColor : '#ffd60a',
       fontId: slideFontId,
       align: pickEnum(s.align, ['left', 'center', 'right'], 'center'),

@@ -147,6 +147,57 @@ body {
   background: rgba(255, 255, 255, 0.2);
 }
 
+/* Shared 3-Page Navigation Pill Bar */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.25rem;
+  border-radius: 999px;
+}
+
+.site-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  color: #e8f5ed;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.site-nav .nav-link:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.site-nav .nav-link.is-active,
+.site-nav .nav-link[aria-current="page"] {
+  background: var(--springer-gold-bright);
+  color: #111827;
+}
+
+@media (max-width: 720px) {
+  .site-nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .site-nav .nav-link {
+    flex: 1 1 0;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.8rem;
+  }
+}
+
 /* Main Stacked Workspace */
 .workspace {
   max-width: 1120px;

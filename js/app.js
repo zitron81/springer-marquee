@@ -3066,7 +3066,29 @@
       els.brandLogoImg.src = logoSticker.src;
     }
     bindEvents();
-    applyPreset('springer-stingers', true);
+
+    var handoffRaw = null;
+    try {
+      handoffRaw = sessionStorage.getItem('springer_marquee_handoff_v1');
+      if (handoffRaw) {
+        sessionStorage.removeItem('springer_marquee_handoff_v1');
+      }
+    } catch (e) {
+      handoffRaw = null;
+    }
+
+    if (handoffRaw && Proj) {
+      try {
+        var handoffSlide = Proj.parseProjectJson(handoffRaw);
+        applyLoadedProject(handoffSlide, 'milestone-builder').catch(function () {
+          applyPreset('springer-stingers', true);
+        });
+      } catch (err) {
+        applyPreset('springer-stingers', true);
+      }
+    } else {
+      applyPreset('springer-stingers', true);
+    }
 
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () {

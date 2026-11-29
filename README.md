@@ -1,35 +1,30 @@
-# Springer Elementary Marquee Maker
+# Springer Elementary Marquee Maker & Milestones Storefront
 
-A zero-backend, 100% browser-based tool for creating and previewing exact **256 × 96 pixel `.jpg`** slides for the Springer Elementary LED marquee.
+A zero-backend, 100% browser-based suite for creating, previewing, and testing exact **256 × 96 pixel `.jpg`** slides for the Springer Elementary LED marquee.
 
-## Features
+## Pages
 
-- **Exact Output (`256 × 96 px` JPG):** Always exports an opaque JPEG file at the exact hardware dimensions.
-- **Realistic LED Matrix Preview:** Shows how graphics actually look across physical LED dots alongside a **1:1 Actual Size** preview, making it immediately obvious why tiny text and QR codes do not work on the sign.
-- **Readability Guardrails:** Automatically warns on small text (`< 14px`), excessive word count (`> 10` words), low color contrast, and bright/glare-heavy backgrounds.
-- **Starter Presets:** Includes birthday templates, Springer green & gold themes, a high-visibility traffic template, and a **"Test Existing Image"** mode.
-- **Background & PNG Overlay Uploads:** Upload a photo/flyer to resize/crop/tint, plus layer transparent PNG logos or built-in SVG stickers with drag-and-drop or slider/arrow positioning.
-- **Private & Safe:** Everything runs locally in the user's browser memory (`<canvas>`). Nothing is uploaded to any server.
+1. **`index.html` — Milestones (`Milestones`)**
+   - Live perspective-warped example gallery showing what a **\$20 milestone slide** looks like directly on the real Springer Elementary marquee photo (no LED grid moiré on small thumbnails).
+   - Mobile-first 3-step builder: pick a theme, enter your child's name/message & requested display date, and optionally add a cute sticker or a circular/rounded **framed child photo** (100% local in browser memory).
+   - Switchable live preview: **On Real Sign** (3D perspective onto the school building photo), **LED Dots**, or **Crisp View**.
+   - Guided 3-step checkout flow: download the cleanly named `256×96` JPG (plus an optional shareable real-sign preview card), copy the pre-formatted PayBee message (`≤ 140` chars) and date (`MM/DD/YYYY`), pay on PayBee, and submit the slide.
+
+2. **`test.html` — Test Your Image (`Test Your Image`)**
+   - Dedicated dropzone to preview Canva, ChatGPT, Gemini, or PowerPoint images directly on the real Springer marquee photo or at **256 × 96 LED resolution**, check readability/aspect ratio, crop/zoom/center, and export a compliant JPG.
+   - Includes exact **8:3 banner specs** (`1024 × 384` or `2560 × 960`) and a 1-click copyable AI prompt.
+
+3. **`studio.html` — Create Your Slide (`Create Your Slide`)**
+   - Full slide editor for power users and volunteers: drag/rotate/resize text and stickers, custom backgrounds, pixel-locked QR codes, and editable `.marquee.json` project save/load.
+   - Users can also click **"Open in Create Your Slide →"** from the storefront to transfer their draft directly into the full editor.
+
+## Configuration (`js/config.js`) & Marquee Photo (`js/marquee-photo.js`)
+
+- Edit [js/config.js](js/config.js) to update PayBee URL, milestone info URL, volunteer email, optional Google Form upload URL, lead-time note, or price label.
+- [js/marquee-photo.js](js/marquee-photo.js) embeds the cropped Springer marquee photo assets as inline base64 data URIs (`preview` and `card`) so `<canvas>` export remains untainted even on `file://`.
 
 ## Publish Free on GitHub Pages (3 Steps)
 
-1. Create a new public repository on GitHub (e.g. `springer-marquee-maker`) and push all files in this folder (`index.html`, `.nojekyll`, `css/`, `js/`, `README.md`).
+1. Push all files in this folder (`index.html`, `test.html`, `studio.html`, `.nojekyll`, `css/`, `js/`, `README.md`) to GitHub.
 2. In the GitHub repository, open **Settings → Pages**.
 3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, then click **Save**. Your live link (`https://<username>.github.io/<repo>/`) will be ready in ~1 minute.
-
-## Optional: Embed on the PTA Website
-
-Once hosted on GitHub Pages, a PTA site admin can embed it without touching any server code:
-
-```html
-<iframe
-  src="https://<username>.github.io/<repo>/"
-  title="Springer Elementary Marquee Maker"
-  width="100%"
-  height="920"
-  style="border: 1px solid #d6ded9; border-radius: 12px;"
-  sandbox="allow-scripts allow-same-origin allow-downloads"
-></iframe>
-```
-
-> **Note:** Some website builders restrict `<iframe>` downloads. If a user's browser blocks downloading inside the embed, share the direct GitHub Pages URL instead.

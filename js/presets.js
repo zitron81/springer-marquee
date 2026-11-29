@@ -52,6 +52,13 @@
       weight: '700'
     },
     {
+      id: 'pacifico',
+      group: 'Cute & Playful',
+      label: 'Pacifico (Festive Script)',
+      css: '"Pacifico", "Brush Script MT", cursive',
+      weight: '400'
+    },
+    {
       id: 'patrick-hand',
       group: 'Cute & Playful',
       slim: true,
@@ -247,6 +254,47 @@
           '<path d="M46 14 H54 C54 24 50 28 46 28" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>' +
           '<rect x="28" y="42" width="8" height="10" fill="#ffd60a" stroke="#1e293b" stroke-width="2"/>' +
           '<rect x="20" y="52" width="24" height="6" rx="2" fill="#334155" stroke="#1e293b" stroke-width="2"/>' +
+        '</svg>'
+      )
+    },
+    {
+      id: 'grad-cap',
+      name: 'Grad Cap',
+      defaultSize: 44,
+      src: encodeSvg(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<polygon points="32,12 6,25 32,38 58,25" fill="#1e293b" stroke="#ffd60a" stroke-width="2.5" stroke-linejoin="round"/>' +
+          '<path d="M16 31 V44 C16 49 23 53 32 53 C41 53 48 49 48 44 V31" fill="#334155" stroke="#ffd60a" stroke-width="2.2" stroke-linejoin="round"/>' +
+          '<line x1="52" y1="28" x2="52" y2="46" stroke="#ffd60a" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="52" cy="48" r="4" fill="#ffd60a"/>' +
+        '</svg>'
+      )
+    },
+    {
+      id: 'apple',
+      name: 'Teacher Apple',
+      defaultSize: 42,
+      src: encodeSvg(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<path d="M32 16 C32 10 36 6 41 6" fill="none" stroke="#78350f" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<path d="M33 14 C39 8 47 9 49 15 C43 18 37 17 33 14 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>' +
+          '<path d="M32 20 C24 15 12 19 12 33 C12 46 21 56 28 56 C30 56 31 54 32 54 C33 54 34 56 36 56 C43 56 52 46 52 33 C52 19 40 15 32 20 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.4"/>' +
+          '<ellipse cx="22" cy="29" rx="3.5" ry="7" transform="rotate(-18 22 29)" fill="#fecaca" opacity="0.85"/>' +
+        '</svg>'
+      )
+    },
+    {
+      id: 'soccer',
+      name: 'Sports Ball',
+      defaultSize: 40,
+      src: encodeSvg(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+          '<circle cx="32" cy="32" r="25" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>' +
+          '<polygon points="32,20 42,27 38,39 26,39 22,27" fill="#0f172a"/>' +
+          '<polygon points="32,7 40,12 37,16 27,16 24,12" fill="#0f172a"/>' +
+          '<polygon points="56,28 52,37 47,34 48,25 53,23" fill="#0f172a"/>' +
+          '<polygon points="8,28 12,37 17,34 16,25 11,23" fill="#0f172a"/>' +
+          '<polygon points="20,54 27,48 37,48 44,54 32,57" fill="#0f172a"/>' +
         '</svg>'
       )
     }
@@ -511,6 +559,328 @@
     }
   ];
 
+  var MILESTONE_THEMES = [
+    {
+      id: 'midnight-fireworks',
+      name: 'Midnight Fireworks',
+      occasion: 'Birthday',
+      tagline: 'Fireworks, gold glitter & cupcake',
+      previewColors: ['#0b132b', '#ffd60a', '#ec4899'],
+      config: {
+        artId: 'midnight-fireworks',
+        samplePortraitId: 'kid-1',
+        bgStyle: 'gradient',
+        bgColor: '#0b132b',
+        bgColor2: '#1e1b4b',
+        bgGradDir: 'horizontal',
+        motif: 'sparkles',
+        motifColor: '#ffd60a',
+        fontId: 'luckiest',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#ffd60a',
+        stickerId: 'cake',
+        lines: [
+          {
+            text: 'Happy Birthday',
+            fontId: 'pacifico',
+            size: 18,
+            color: '#ffffff',
+            outlineColor: '#be185d',
+            ribbon: { fill: '#f59e0b', stroke: '#fde68a' }
+          },
+          {
+            text: 'MAYA!',
+            fontId: 'luckiest',
+            size: 31,
+            color: '#ffffff',
+            outlineColor: '#be185d'
+          },
+          {
+            text: 'TURNS 8  •  12/22',
+            fontId: 'fredoka',
+            size: 14,
+            color: '#ffd60a',
+            outlineColor: '#0f172a'
+          }
+        ]
+      }
+    },
+    {
+      id: 'pastel-party',
+      name: 'Sweet Pastel Party',
+      occasion: 'Birthday',
+      tagline: 'Balloons, bunting & birthday cake',
+      previewColors: ['#fef9e7', '#ec4899', '#6d28d9'],
+      config: {
+        artId: 'pastel-party',
+        samplePortraitId: 'kid-2',
+        bgStyle: 'gradient',
+        bgColor: '#fef9e7',
+        bgColor2: '#fde68a',
+        bgGradDir: 'horizontal',
+        motif: 'confetti',
+        motifColor: '#a855f7',
+        fontId: 'baloo',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#a855f7',
+        stickerId: 'balloon',
+        lines: [
+          {
+            text: 'Happy Birthday',
+            fontId: 'pacifico',
+            size: 18,
+            color: '#5b21b6',
+            outlineColor: '#ffffff'
+          },
+          {
+            text: 'LEO!',
+            fontId: 'baloo',
+            size: 30,
+            color: '#ffffff',
+            outlineColor: '#9d174d',
+            ribbon: { fill: '#ec4899', stroke: '#fbcfe8' }
+          },
+          {
+            text: 'TURNS 10  •  12/7',
+            fontId: 'fredoka',
+            size: 14,
+            color: '#5b21b6',
+            outlineColor: '#ffffff',
+            ribbon: { fill: '#ffffff', stroke: '#f472b6' }
+          }
+        ]
+      }
+    },
+    {
+      id: 'neon-confetti',
+      name: 'Neon Confetti',
+      occasion: 'Milestone Age',
+      tagline: 'Glowing purple + party balloons',
+      previewColors: ['#312e81', '#22d3ee', '#ffd60a'],
+      config: {
+        artId: 'neon-confetti',
+        bgStyle: 'gradient',
+        bgColor: '#1e1b4b',
+        bgColor2: '#581c87',
+        bgGradDir: 'horizontal',
+        motif: 'confetti',
+        motifColor: '#ffd60a',
+        fontId: 'chewy',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#22d3ee',
+        stickerId: 'confetti',
+        lines: [
+          {
+            text: 'Hip Hip Hooray!',
+            fontId: 'pacifico',
+            size: 17,
+            color: '#22d3ee',
+            outlineColor: '#0f172a'
+          },
+          {
+            text: 'ZOE TURNS 10!',
+            fontId: 'chewy',
+            size: 27,
+            color: '#ffd60a',
+            outlineColor: '#1e1b4b'
+          },
+          {
+            text: 'DOUBLE DIGITS!',
+            fontId: 'fredoka',
+            size: 14,
+            color: '#ffffff',
+            outlineColor: '#db2777'
+          }
+        ]
+      }
+    },
+    {
+      id: 'gold-congrats',
+      name: 'Gold Star Congrats',
+      occasion: 'Achievement / Grad',
+      tagline: 'Royal navy + grad cap & trophy',
+      previewColors: ['#0f172a', '#1e3a8a', '#ffd60a'],
+      config: {
+        artId: 'gold-achievement',
+        bgStyle: 'gradient',
+        bgColor: '#0f172a',
+        bgColor2: '#1e3a8a',
+        bgGradDir: 'horizontal',
+        motif: 'sparkles',
+        motifColor: '#ffd60a',
+        fontId: 'luckiest',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#ffd60a',
+        stickerId: 'grad-cap',
+        lines: [
+          {
+            text: 'Way To Go',
+            fontId: 'pacifico',
+            size: 17,
+            color: '#ffd60a',
+            outlineColor: '#0f172a'
+          },
+          {
+            text: '5TH GRADE!',
+            fontId: 'luckiest',
+            size: 28,
+            color: '#ffffff',
+            outlineColor: '#1e3a8a'
+          },
+          {
+            text: 'SO PROUD OF YOU!',
+            fontId: 'fredoka',
+            size: 14,
+            color: '#38bdf8',
+            outlineColor: '#0f172a'
+          }
+        ]
+      }
+    },
+    {
+      id: 'teacher-love',
+      name: 'Thank a Teacher',
+      occasion: 'Appreciation',
+      tagline: 'Warm cream + glossy apple & hearts',
+      previewColors: ['#fef3c7', '#e11d48', '#15803d'],
+      config: {
+        artId: 'teacher-appreciation',
+        bgStyle: 'gradient',
+        bgColor: '#fffbeb',
+        bgColor2: '#fde68a',
+        bgGradDir: 'horizontal',
+        motif: 'hearts',
+        motifColor: '#e11d48',
+        fontId: 'baloo',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#e11d48',
+        stickerId: 'apple',
+        lines: [
+          {
+            text: 'Thank You',
+            fontId: 'pacifico',
+            size: 18,
+            color: '#be123c',
+            outlineColor: '#ffffff'
+          },
+          {
+            text: 'MS. GARCIA!',
+            fontId: 'baloo',
+            size: 28,
+            color: '#111827',
+            outlineColor: '#ffffff'
+          },
+          {
+            text: 'BEST TEACHER EVER!',
+            fontId: 'fredoka',
+            size: 14,
+            color: '#0b4f26',
+            outlineColor: '#ffffff'
+          }
+        ]
+      }
+    },
+    {
+      id: 'stinger-pride',
+      name: 'Springer Spirit',
+      occasion: 'School Spirit',
+      tagline: 'Forest green + stadium gold stars',
+      previewColors: ['#0b4f26', '#15803d', '#ffd60a'],
+      config: {
+        artId: 'springer-spirit',
+        bgStyle: 'gradient',
+        bgColor: '#0b4f26',
+        bgColor2: '#15803d',
+        bgGradDir: 'horizontal',
+        motif: 'border',
+        motifColor: '#ffd60a',
+        fontId: 'montserrat',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#ffd60a',
+        stickerId: 'stinger-bee',
+        lines: [
+          {
+            text: 'Go Springer',
+            fontId: 'pacifico',
+            size: 18,
+            color: '#ffd60a',
+            outlineColor: '#052e16'
+          },
+          {
+            text: 'STINGERS!',
+            fontId: 'montserrat',
+            size: 29,
+            color: '#ffffff',
+            outlineColor: '#052e16'
+          },
+          {
+            text: 'WE LOVE OUR SCHOOL',
+            fontId: 'fredoka',
+            size: 14,
+            color: '#ffd60a',
+            outlineColor: '#052e16'
+          }
+        ]
+      }
+    },
+    {
+      id: 'team-champs',
+      name: 'Team Shoutout',
+      occasion: 'Sports / Club',
+      tagline: 'Bold stadium blue + sports ball',
+      previewColors: ['#0c4a6e', '#0284c7', '#ffd60a'],
+      config: {
+        bgStyle: 'gradient',
+        bgColor: '#0c4a6e',
+        bgColor2: '#0284c7',
+        bgGradDir: 'horizontal',
+        motif: 'top-bar',
+        motifColor: '#ffd60a',
+        fontId: 'anton',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#ffd60a',
+        stickerId: 'soccer',
+        lines: [
+          { text: 'GO SPRINGER', fontId: 'fredoka', size: 16, color: '#ffd60a', outlineColor: '#0c4a6e' },
+          { text: 'SOCCER STARS!', fontId: 'anton', size: 27, color: '#ffffff', outlineColor: '#0c4a6e' },
+          { text: 'GREAT SEASON TEAM!', fontId: 'fredoka', size: 14, color: '#fef08a', outlineColor: '#0c4a6e' }
+        ]
+      }
+    },
+    {
+      id: 'sweet-hearts',
+      name: 'Sweet Shoutout',
+      occasion: 'Family / Friend',
+      tagline: 'Berry celebration + corner hearts',
+      previewColors: ['#4c0519', '#9d174d', '#fbcfe8'],
+      config: {
+        bgStyle: 'gradient',
+        bgColor: '#4c0519',
+        bgColor2: '#9d174d',
+        bgGradDir: 'horizontal',
+        motif: 'hearts',
+        motifColor: '#fbcfe8',
+        fontId: 'bubblegum',
+        textOutline: true,
+        textStyle: 'sticker',
+        photoBorder: '#ffd60a',
+        stickerId: 'heart',
+        lines: [
+          { text: 'We Are So Proud', fontId: 'pacifico', size: 17, color: '#fbcfe8', outlineColor: '#4c0519' },
+          { text: 'OF YOU, SAM!', fontId: 'bubblegum', size: 27, color: '#ffffff', outlineColor: '#4c0519' },
+          { text: 'LOVE, MOM & DAD', fontId: 'fredoka', size: 14, color: '#ffd60a', outlineColor: '#4c0519' }
+        ]
+      }
+    }
+  ];
+
   global.MarqueePresets = {
     WIDTH: WIDTH,
     HEIGHT: HEIGHT,
@@ -518,6 +888,7 @@
     SWATCHES: SWATCHES,
     BUILTIN_STICKERS: BUILTIN_STICKERS,
     PRESETS: PRESETS,
+    MILESTONE_THEMES: MILESTONE_THEMES,
     getFontById: function (id) {
       for (var i = 0; i < FONTS.length; i++) {
         if (FONTS[i].id === id) return FONTS[i];
@@ -529,6 +900,12 @@
         if (PRESETS[i].id === id) return PRESETS[i];
       }
       return PRESETS[0];
+    },
+    getMilestoneThemeById: function (id) {
+      for (var i = 0; i < MILESTONE_THEMES.length; i++) {
+        if (MILESTONE_THEMES[i].id === id) return MILESTONE_THEMES[i];
+      }
+      return MILESTONE_THEMES[0];
     },
     getStickerById: function (id) {
       for (var i = 0; i < BUILTIN_STICKERS.length; i++) {
