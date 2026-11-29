@@ -616,8 +616,9 @@
     };
   }
 
-  // Pre-build offscreen LED pitch mask for fast 4x rendering (1024x384)
+  // Pre-build offscreen LED pitch mask & outdoor daylight louver texture (1024x384)
   var cachedLedMask = null;
+  var cachedOutdoorLouver = null;
   var cachedLedSurface = null;
 
   function getLedMaskCanvas(w, h) {
@@ -636,7 +637,7 @@
     for (var py = 0; py < h; py += SCALE) {
       for (var px = 0; px < w; px += SCALE) {
         mctx.beginPath();
-        mctx.arc(px + 2, py + 2, 1.72, 0, Math.PI * 2);
+        mctx.arc(px + 2, py + 2, 1.62, 0, Math.PI * 2);
         mctx.fill();
       }
     }
@@ -644,10 +645,35 @@
     return mask;
   }
 
+  function getOutdoorLouverCanvas(w, h) {
+    if (cachedOutdoorLouver && cachedOutdoorLouver.width === w && cachedOutdoorLouver.height === h) {
+      return cachedOutdoorLouver;
+    }
+    var louver = document.createElement('canvas');
+    louver.width = w;
+    louver.height = h;
+    var lctx = louver.getContext('2d');
+
+    // Subtle sunlit outdoor horizontal louver lip + top diode catchlight per 4x4 cell
+    for (var py = 0; py < h; py += SCALE) {
+      lctx.fillStyle = 'rgba(180, 198, 220, 0.35)';
+      lctx.fillRect(0, py, w, 1);
+
+      lctx.fillStyle = 'rgba(205, 222, 245, 0.9)';
+      for (var px = 0; px < w; px += SCALE) {
+        lctx.fillRect(px + 1, py + 1, 2, 1);
+      }
+    }
+    cachedOutdoorLouver = louver;
+    return louver;
+  }
+
   function buildLedSurfaceCanvas(sourceCanvas, options) {
     var opts = options || {};
-    var gridAlpha = typeof opts.gridAlpha === 'number' ? opts.gridAlpha : 0.42;
+    var gridAlpha = typeof opts.gridAlpha === 'number' ? opts.gridAlpha : 0.45;
     var bloomAlpha = typeof opts.bloomAlpha === 'number' ? opts.bloomAlpha : 0.16;
+    var ambientLiftAlpha = typeof opts.ambientLiftAlpha === 'number' ? opts.ambientLiftAlpha : 0;
+    var louverAlpha = typeof opts.louverAlpha === 'number' ? opts.louverAlpha : 0;
     var w = sourceCanvas.width * SCALE;
     var h = sourceCanvas.height * SCALE;
 
@@ -665,6 +691,15 @@
     sctx.imageSmoothingEnabled = false;
     sctx.drawImage(sourceCanvas, 0, 0, w, h);
 
+    if (ambientLiftAlpha > 0) {
+      sctx.save();
+      sctx.globalCompositeOperation = 'screen';
+      sctx.globalAlpha = ambientLiftAlpha;
+      sctx.fillStyle = 'rgb(24, 30, 38)';
+      sctx.fillRect(0, 0, w, h);
+      sctx.restore();
+    }
+
     if (bloomAlpha > 0) {
       sctx.save();
       sctx.globalCompositeOperation = 'lighter';
@@ -680,6 +715,14 @@
       sctx.save();
       sctx.globalAlpha = gridAlpha;
       sctx.drawImage(getLedMaskCanvas(w, h), 0, 0);
+      sctx.restore();
+    }
+
+    if (louverAlpha > 0) {
+      sctx.save();
+      sctx.globalCompositeOperation = 'screen';
+      sctx.globalAlpha = louverAlpha;
+      sctx.drawImage(getOutdoorLouverCanvas(w, h), 0, 0);
       sctx.restore();
     }
 
@@ -1127,8 +1170,10 @@
 
     var isCard = variant === 'card';
     var ledSurface = buildLedSurfaceCanvas(sourceCanvas, {
-      gridAlpha: isCard ? 0 : 0.46,
-      bloomAlpha: isCard ? 0.08 : 0.16
+      gridAlpha: isCard ? 0 : 0.56,
+      bloomAlpha: isCard ? 0.08 : 0.15,
+      ambientLiftAlpha: isCard ? 0 : 0.58,
+      louverAlpha: isCard ? 0 : 0.15
     });
 
     var q = def.quad;
@@ -1143,16 +1188,16 @@
 
     drawPerspectiveQuad(ctx, ledSurface, q, 16, 6);
 
-    // Subtle outdoor daylight sheen so the glowing screen sits naturally in the photo
+    // Subtle cool outdoor sky reflection sheen so the LED panel blends into daylight
     var sheen = ctx.createLinearGradient(q[0][0], q[0][1], q[2][0], q[2][1]);
-    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
+    sheen.addColorStop(0, 'rgba(220, 238, 255, 0.09)');
     sheen.addColorStop(0.45, 'rgba(255, 255, 255, 0.0)');
-    sheen.addColorStop(1, 'rgba(0, 0, 0, 0.05)');
+    sheen.addColorStop(1, 'rgba(0, 0, 0, 0.06)');
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, def.width, def.height);
 
-    // Subtle inner metal-frame recess shadow
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+    // Crisp inner metal-frame recess shadow
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.58)';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(q[0][0], q[0][1]);
@@ -1212,7 +1257,7 @@
         var photoCanvas = document.createElement('canvas');
         paintPhotoMockupSync(photoCanvas, sourceCanvas, entry, 'preview');
 
-        var cardW = 1020;
+        var cardW = entry.def.width || 1024;
         var barH = 110;
         var cardH = entry.def.height + barH;
         var card = document.createElement('canvas');
