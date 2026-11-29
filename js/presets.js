@@ -556,7 +556,166 @@
           snap: 'right'
         }
       }
+    },
+    {
+      id: 'art-midnight-fireworks',
+      name: 'Midnight Fireworks (Art)',
+      tagline: 'Fireworks, gold glitter & cupcake',
+      previewColors: ['#0b132b', '#ffd60a', '#ec4899'],
+      config: {
+        artId: 'midnight-fireworks',
+        bgStyle: 'gradient',
+        bgColor: '#0b132b',
+        bgColor2: '#1e1b4b',
+        bgGradDir: 'horizontal',
+        motif: 'none',
+        motifColor: '#ffd60a',
+        fontId: 'luckiest',
+        align: 'center',
+        textOutline: true,
+        autoFit: true,
+        lines: [
+          { text: 'Happy Birthday', fontId: 'pacifico', size: 17, color: '#ffd60a', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'MAYA!', fontId: 'luckiest', size: 30, color: '#ffffff', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'TURNS 8  •  12/22', fontId: 'fredoka', size: 14, color: '#ffd60a', offsetX: 0, offsetY: 0, rotation: 0 }
+        ],
+        starterSticker: null
+      }
+    },
+    {
+      id: 'art-pastel-party',
+      name: 'Sweet Pastel Party (Art)',
+      tagline: 'Balloons, bunting & birthday cake',
+      previewColors: ['#fef9e7', '#ec4899', '#6d28d9'],
+      config: {
+        artId: 'pastel-party',
+        bgStyle: 'gradient',
+        bgColor: '#fef9e7',
+        bgColor2: '#fde68a',
+        bgGradDir: 'horizontal',
+        motif: 'none',
+        motifColor: '#a855f7',
+        fontId: 'baloo',
+        align: 'center',
+        textOutline: true,
+        autoFit: true,
+        lines: [
+          { text: 'Happy Birthday', fontId: 'pacifico', size: 17, color: '#5b21b6', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'LEO!', fontId: 'baloo', size: 30, color: '#be185d', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'TURNS 10  •  12/7', fontId: 'fredoka', size: 14, color: '#5b21b6', offsetX: 0, offsetY: 0, rotation: 0 }
+        ],
+        starterSticker: null
+      }
+    },
+    {
+      id: 'art-neon-confetti',
+      name: 'Neon Confetti (Art)',
+      tagline: 'Glowing purple + party balloons',
+      previewColors: ['#312e81', '#22d3ee', '#ffd60a'],
+      config: {
+        artId: 'neon-confetti',
+        bgStyle: 'gradient',
+        bgColor: '#1e1b4b',
+        bgColor2: '#581c87',
+        bgGradDir: 'horizontal',
+        motif: 'none',
+        motifColor: '#ffd60a',
+        fontId: 'chewy',
+        align: 'center',
+        textOutline: true,
+        autoFit: true,
+        lines: [
+          { text: 'Hip Hip Hooray!', fontId: 'pacifico', size: 16, color: '#22d3ee', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'ZOE TURNS 10!', fontId: 'chewy', size: 26, color: '#ffd60a', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'DOUBLE DIGITS!', fontId: 'fredoka', size: 14, color: '#ffffff', offsetX: 0, offsetY: 0, rotation: 0 }
+        ],
+        starterSticker: null
+      }
+    },
+    {
+      id: 'art-gold-achievement',
+      name: 'Gold Star Congrats (Art)',
+      tagline: 'Royal navy + grad cap & trophy',
+      previewColors: ['#0f172a', '#1e3a8a', '#ffd60a'],
+      config: {
+        artId: 'gold-achievement',
+        bgStyle: 'gradient',
+        bgColor: '#0f172a',
+        bgColor2: '#1e3a8a',
+        bgGradDir: 'horizontal',
+        motif: 'none',
+        motifColor: '#ffd60a',
+        fontId: 'luckiest',
+        align: 'center',
+        textOutline: true,
+        autoFit: true,
+        lines: [
+          { text: 'Way To Go', fontId: 'pacifico', size: 16, color: '#ffd60a', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: '5TH GRADE!', fontId: 'luckiest', size: 27, color: '#ffffff', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'SO PROUD OF YOU!', fontId: 'fredoka', size: 14, color: '#38bdf8', offsetX: 0, offsetY: 0, rotation: 0 }
+        ],
+        starterSticker: null
+      }
+    },
+    {
+      id: 'art-teacher-appreciation',
+      name: 'Thank a Teacher (Art)',
+      tagline: 'Warm cream + glossy apple & hearts',
+      previewColors: ['#fef3c7', '#e11d48', '#15803d'],
+      config: {
+        artId: 'teacher-appreciation',
+        bgStyle: 'gradient',
+        bgColor: '#fffbeb',
+        bgColor2: '#fde68a',
+        bgGradDir: 'horizontal',
+        motif: 'none',
+        motifColor: '#e11d48',
+        fontId: 'baloo',
+        align: 'center',
+        textOutline: true,
+        autoFit: true,
+        lines: [
+          { text: 'Thank You', fontId: 'pacifico', size: 17, color: '#be123c', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'MS. GARCIA!', fontId: 'baloo', size: 27, color: '#111827', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'BEST TEACHER EVER!', fontId: 'fredoka', size: 14, color: '#0b4f26', offsetX: 0, offsetY: 0, rotation: 0 }
+        ],
+        starterSticker: null
+      }
+    },
+    {
+      id: 'art-springer-spirit',
+      name: 'Springer Spirit (Art)',
+      tagline: 'Forest green + stadium gold stars',
+      previewColors: ['#0b4f26', '#15803d', '#ffd60a'],
+      config: {
+        artId: 'springer-spirit',
+        bgStyle: 'gradient',
+        bgColor: '#0b4f26',
+        bgColor2: '#15803d',
+        bgGradDir: 'horizontal',
+        motif: 'none',
+        motifColor: '#ffd60a',
+        fontId: 'montserrat',
+        align: 'center',
+        textOutline: true,
+        autoFit: true,
+        lines: [
+          { text: 'Go Springer', fontId: 'pacifico', size: 17, color: '#ffd60a', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'STINGERS!', fontId: 'montserrat', size: 28, color: '#ffffff', offsetX: 0, offsetY: 0, rotation: 0 },
+          { text: 'WE LOVE OUR SCHOOL', fontId: 'fredoka', size: 14, color: '#ffd60a', offsetX: 0, offsetY: 0, rotation: 0 }
+        ],
+        starterSticker: null
+      }
     }
+  ];
+
+  var ILLUSTRATED_BACKGROUNDS = [
+    { id: 'midnight-fireworks', name: 'Midnight Fireworks', artId: 'midnight-fireworks' },
+    { id: 'pastel-party', name: 'Sweet Pastel Party', artId: 'pastel-party' },
+    { id: 'neon-confetti', name: 'Neon Confetti', artId: 'neon-confetti' },
+    { id: 'gold-achievement', name: 'Gold Star Congrats', artId: 'gold-achievement' },
+    { id: 'teacher-appreciation', name: 'Thank a Teacher', artId: 'teacher-appreciation' },
+    { id: 'springer-spirit', name: 'Springer Spirit', artId: 'springer-spirit' }
   ];
 
   var MILESTONE_THEMES = [
@@ -889,6 +1048,7 @@
     BUILTIN_STICKERS: BUILTIN_STICKERS,
     PRESETS: PRESETS,
     MILESTONE_THEMES: MILESTONE_THEMES,
+    ILLUSTRATED_BACKGROUNDS: ILLUSTRATED_BACKGROUNDS,
     getFontById: function (id) {
       for (var i = 0; i < FONTS.length; i++) {
         if (FONTS[i].id === id) return FONTS[i];

@@ -1229,6 +1229,13 @@
     if (hasBgImg) {
       updateImageMetaLabel(els.bgImageMeta, state.bgImage, uiState.lastMetrics && uiState.lastMetrics.bgImageMetrics);
     }
+    var activeArtId = state.bgImage && state.bgImage.artId ? state.bgImage.artId : '';
+    var builtinBgBtns = document.querySelectorAll('[data-builtin-bg]');
+    for (var bb = 0; bb < builtinBgBtns.length; bb++) {
+      var bbActive = builtinBgBtns[bb].getAttribute('data-builtin-bg') === activeArtId;
+      builtinBgBtns[bb].classList.toggle('is-active', bbActive);
+      builtinBgBtns[bb].setAttribute('aria-pressed', bbActive ? 'true' : 'false');
+    }
     els.bgFit.value = state.bgFit;
     els.bgUnlockAspect.checked = Boolean(state.bgUnlockAspect);
     els.bgZoomWrap.hidden = Boolean(state.bgUnlockAspect);
@@ -1432,6 +1439,31 @@
     renderAll();
   }
 
+  function applyBuiltinBackground(artId, label) {
+    var artStore = global.SPRINGER_MILESTONE_ART;
+    var dataUrl = artStore && artStore.backgrounds && artStore.backgrounds[artId];
+    if (!dataUrl) return Promise.resolve();
+    return loadImageFromSrc(dataUrl).then(function (img) {
+      state.bgImage = {
+        name: (label || artId) + '.jpg',
+        img: img,
+        dataUrl: dataUrl,
+        isBuiltinArt: true,
+        artId: artId
+      };
+      state.bgFit = 'cover';
+      state.bgZoom = 1;
+      state.bgUnlockAspect = false;
+      state.bgScaleX = 1;
+      state.bgScaleY = 1;
+      state.bgOffsetX = 0;
+      state.bgOffsetY = 0;
+      state.bgScrim = 0;
+      syncControlsFromState();
+      renderAll();
+    });
+  }
+
   function applyPreset(presetId, clearUploads) {
     var preset = P.getPresetById(presetId);
     var c = preset.config;
@@ -1472,7 +1504,9 @@
       ensureFontLoaded(c.fontId);
     }
 
-    if (clearUploads) {
+    if (c.artId) {
+      applyBuiltinBackground(c.artId, preset.name);
+    } else if (clearUploads || (state.bgImage && state.bgImage.isBuiltinArt)) {
       state.bgImage = null;
       state.bgFit = 'cover';
       state.bgZoom = 1;
@@ -1570,23 +1604,38 @@
     els.fontSelect.innerHTML = buildFontOptionsHtml(state.fontId, true);
 
     // Presets grid
+    var artStore = global.SPRINGER_MILESTONE_ART;
+    var artBgs = (artStore && artStore.backgrounds) || {};
     var pHtml = '';
     for (var p = 0; p < P.PRESETS.length; p++) {
       var pr = P.PRESETS[p];
-      var c0 = pr.previewColors[0] || '#111827';
-      var dots = '';
-      for (var d = 1; d < pr.previewColors.length; d++) {
-        dots += '<span class="preset-dot" style="background:' + escapeHtml(pr.previewColors[d]) + '"></span>';
+      var artThumb = pr.config && pr.config.artId ? artBgs[pr.config.artId] : '';
+      var swatchInner = '';
+      if (artThumb) {
+        swatchInner =
+          '<div class="preset-swatch-bar has-thumb" aria-hidden="true">' +
+          '<img class="preset-art-thumb" src="' +
+          escapeHtml(artThumb) +
+          '" alt="">' +
+          '</div>';
+      } else {
+        var c0 = pr.previewColors[0] || '#111827';
+        var dots = '';
+        for (var d = 1; d < pr.previewColors.length; d++) {
+          dots += '<span class="preset-dot" style="background:' + escapeHtml(pr.previewColors[d]) + '"></span>';
+        }
+        swatchInner =
+          '<div class="preset-swatch-bar" style="background:' +
+          escapeHtml(c0) +
+          '" aria-hidden="true">' +
+          dots +
+          '</div>';
       }
       pHtml +=
         '<button type="button" class="preset-card" data-preset-id="' +
         escapeHtml(pr.id) +
         '">' +
-        '<div class="preset-swatch-bar" style="background:' +
-        escapeHtml(c0) +
-        '" aria-hidden="true">' +
-        dots +
-        '</div>' +
+        swatchInner +
         '<strong>' +
         escapeHtml(pr.name) +
         '</strong>' +
@@ -1596,6 +1645,30 @@
         '</button>';
     }
     els.presetsGrid.innerHTML = pHtml;
+
+    // Built-in illustrated backgrounds grid (Tab 3)
+    if (els.builtinBgGrid && P.ILLUSTRATED_BACKGROUNDS) {
+      var bgHtml = '';
+      for (var bi = 0; bi < P.ILLUSTRATED_BACKGROUNDS.length; bi++) {
+        var bgItem = P.ILLUSTRATED_BACKGROUNDS[bi];
+        var bgSrc = artBgs[bgItem.artId];
+        if (!bgSrc) continue;
+        bgHtml +=
+          '<button type="button" class="builtin-bg-btn" data-builtin-bg="' +
+          escapeHtml(bgItem.artId) +
+          '" data-builtin-bg-name="' +
+          escapeHtml(bgItem.name) +
+          '" aria-pressed="false">' +
+          '<img src="' +
+          escapeHtml(bgSrc) +
+          '" alt="">' +
+          '<span>' +
+          escapeHtml(bgItem.name) +
+          '</span>' +
+          '</button>';
+      }
+      els.builtinBgGrid.innerHTML = bgHtml;
+    }
 
     // Swatch strips for background & motif
     els.bgSwatches.innerHTML = buildSwatchButtonsHtml('bg', '0');
@@ -2221,6 +2294,15 @@
       var presetBtn = ev.target.closest('[data-preset-id]');
       if (presetBtn) {
         applyPreset(presetBtn.getAttribute('data-preset-id'), false);
+        return;
+      }
+
+      var builtinBgBtn = ev.target.closest('[data-builtin-bg]');
+      if (builtinBgBtn) {
+        applyBuiltinBackground(
+          builtinBgBtn.getAttribute('data-builtin-bg'),
+          builtinBgBtn.getAttribute('data-builtin-bg-name')
+        );
         return;
       }
 
@@ -2978,6 +3060,7 @@
     els.motifSwatches = $('motif-swatches');
     els.motifColorWrap = $('motif-color-wrap');
 
+    els.builtinBgGrid = $('builtin-bg-grid');
     els.bgDropzone = $('bg-dropzone');
     els.bgFileInput = $('bg-file-input');
     els.bgImageControls = $('bg-image-controls');
