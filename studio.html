@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Springer Elementary Marquee Maker (256×96 JPG)</title>
+  <title>Create Your Slide (256×96 JPG) — Springer Marquee</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@500;800&family=Barlow+Condensed:wght@500;700&family=Bubblegum+Sans&family=Chewy&family=DynaPuff:wght@500;700&family=Fredoka:wght@400;700&family=Luckiest+Guy&family=Montserrat:wght@500;700;800&family=Oswald:wght@400;700&family=Pacifico&family=Patrick+Hand&family=Roboto+Condensed:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -11,6 +11,7 @@
   <script src="js/stinger-logo.js" defer></script>
   <script src="js/presets.js" defer></script>
   <script src="js/milestone-art.js" defer></script>
+  <script src="js/marquee-photo.js" defer></script>
   <script src="js/qrcode.js" defer></script>
   <script src="js/analyzer.js" defer></script>
   <script src="js/renderer.js" defer></script>
@@ -25,8 +26,8 @@
           <img id="brand-logo-img" alt="" width="36" height="33">
         </div>
         <div>
-          <h1>Springer Stingers Marquee Maker</h1>
-          <p class="subtitle">Design or test slides before submitting to the school LED sign</p>
+          <h1>Create Your Slide</h1>
+          <p class="subtitle">Design custom 256×96 slides with fonts, stickers &amp; pixel-locked QR codes</p>
         </div>
       </div>
       <div class="header-actions">
@@ -35,42 +36,23 @@
           <a href="test.html" class="nav-link">Test Your Image</a>
           <a href="studio.html" class="nav-link is-active" aria-current="page">Create Your Slide</a>
         </nav>
-        <span class="spec-badge" title="Required hardware dimensions and file format">256 × 96 px &bull; JPG</span>
-        <button type="button" id="open-guide-btn" class="btn btn-outline btn-sm">
-          Why no tiny text or QR codes?
-        </button>
       </div>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- TOP: OBVIOUS TWO-MODE SWITCHER -->
-    <section class="mode-switcher" aria-label="Choose workflow mode">
-      <button type="button" id="mode-create-btn" class="mode-btn is-active" data-app-mode="create" aria-pressed="true">
-        <span class="mode-badge">CREATE</span>
-        <span class="mode-copy">
-          <strong>Create a Slide</strong>
-          <span>Build a new slide with presets, text, backgrounds &amp; stickers</span>
-        </span>
-      </button>
-      <button type="button" id="mode-test-btn" class="mode-btn" data-app-mode="test" aria-pressed="false">
-        <span class="mode-badge">TEST</span>
-        <span class="mode-copy">
-          <strong>Test Existing Image</strong>
-          <span>Preview an image you already made on the 256×96 LED sign</span>
-        </span>
-      </button>
-    </section>
-
     <!-- HERO PREVIEW CARD -->
     <section id="preview-stage-card" class="card preview-card preview-stage-card" aria-label="Live marquee preview">
       <div class="preview-toolbar">
         <div class="segmented" role="group" aria-label="Preview display mode">
+          <button type="button" class="seg-btn" data-preview-mode="photo" aria-pressed="false">
+            On Real Sign
+          </button>
           <button type="button" class="seg-btn is-active" data-preview-mode="led" aria-pressed="true">
-            LED Matrix View
+            LED Dots
           </button>
           <button type="button" class="seg-btn" data-preview-mode="pixel" aria-pressed="false">
-            Crisp Pixel View
+            Crisp View
           </button>
         </div>
         <span id="canvas-interaction-hint" class="preview-hint">
@@ -85,6 +67,16 @@
             Reset Slide
           </button>
         </div>
+      </div>
+
+      <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
+        <canvas
+          id="photo-preview-canvas"
+          class="photo-preview-canvas"
+          width="1024"
+          height="614"
+          aria-label="Live preview of your slide on the real Springer Elementary marquee"
+        ></canvas>
       </div>
 
       <div id="marquee-bezel" class="marquee-bezel">
@@ -186,93 +178,6 @@
               Saves text, stickers &amp; QR on your computer (100% local) so you can edit later.
             </p>
             <p id="project-status" class="project-status" role="status" aria-live="polite" hidden></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TEST EXISTING IMAGE MODE PANEL -->
-    <section id="test-mode-panel" class="card test-mode-panel" aria-label="Test existing image" hidden>
-      <div class="panel-intro">
-        <div>
-          <h2>Test an Existing Image</h2>
-          <p>Upload a slide or flyer you already made (Canva, PowerPoint, Photoshop, etc.) to see how it actually reads at 256 × 96 LED resolution, and export a ready-to-submit JPG.</p>
-        </div>
-      </div>
-
-      <div id="test-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload existing image by clicking or dropping a file">
-        <input type="file" id="test-file-input" accept="image/*" class="sr-only">
-        <strong>Choose or Drop Your Finished Image</strong>
-        <span>PNG, JPG, WebP, or GIF &bull; Or drop directly onto the sign above</span>
-      </div>
-
-      <div id="test-image-controls" class="bg-image-controls" hidden>
-        <div class="test-meta-row">
-          <span id="test-image-meta" class="meta-pill">image.png</span>
-          <div class="test-meta-actions">
-            <button type="button" id="test-center-btn" class="btn btn-outline btn-sm">Center &amp; Reset Zoom</button>
-            <button type="button" id="test-remove-btn" class="btn btn-danger btn-sm">Remove Image</button>
-          </div>
-        </div>
-
-        <div class="control-grid three-col">
-          <div class="field">
-            <label for="test-fit">Resize Mode</label>
-            <select id="test-fit">
-              <option value="contain">Fit Whole Image Inside</option>
-              <option value="cover">Fill &amp; Crop (No Bars)</option>
-              <option value="stretch">Stretch to 256×96</option>
-            </select>
-          </div>
-          <div class="field">
-            <span class="field-label">Quick Resize</span>
-            <div class="bg-quick-actions">
-              <button type="button" class="btn btn-outline btn-sm" data-test-quick="fit-w">Fit Width</button>
-              <button type="button" class="btn btn-outline btn-sm" data-test-quick="fit-h">Fit Height</button>
-              <button type="button" class="btn btn-outline btn-sm" data-test-quick="stretch">Stretch 256×96</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="test-bg-color">Backdrop Fill (Sidebars)</label>
-            <div class="test-bg-fill-row">
-              <input type="color" id="test-bg-color" value="#000000" title="Backdrop fill color">
-              <button type="button" class="btn btn-outline btn-sm" data-test-bg-color="#000000">Black</button>
-              <button type="button" class="btn btn-outline btn-sm" data-test-bg-color="#ffffff">White</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="test-zoom-wrap" class="control-row">
-          <label for="test-zoom">Resize / Scale: <strong id="test-zoom-val">100%</strong></label>
-          <input type="range" id="test-zoom" min="0.2" max="4" step="0.02" value="1">
-        </div>
-
-        <div class="bg-unlock-row">
-          <label class="checkbox-pill">
-            <input type="checkbox" id="test-unlock-aspect">
-            <span>Resize Width &amp; Height separately (unlock aspect ratio)</span>
-          </label>
-        </div>
-
-        <div id="test-scale-xy-wrap" class="control-grid two-col" hidden>
-          <div class="control-row">
-            <label for="test-scale-x">Width Scale: <strong id="test-scale-x-val">100%</strong></label>
-            <input type="range" id="test-scale-x" min="0.2" max="4" step="0.02" value="1">
-          </div>
-          <div class="control-row">
-            <label for="test-scale-y">Height Scale: <strong id="test-scale-y-val">100%</strong></label>
-            <input type="range" id="test-scale-y" min="0.2" max="4" step="0.02" value="1">
-          </div>
-        </div>
-
-        <div class="control-grid two-col">
-          <div class="control-row">
-            <label for="test-offset-x">Pan X: <strong id="test-offset-x-val">0 px</strong></label>
-            <input type="range" id="test-offset-x" min="-220" max="220" step="1" value="0">
-          </div>
-          <div class="control-row">
-            <label for="test-offset-y">Pan Y: <strong id="test-offset-y-val">0 px</strong></label>
-            <input type="range" id="test-offset-y" min="-120" max="120" step="1" value="0">
           </div>
         </div>
       </div>
@@ -416,9 +321,9 @@
             </p>
             <div id="builtin-bg-grid" class="builtin-bg-grid" aria-label="Built-in illustrated backgrounds"></div>
 
-            <h3 style="margin-top: 1rem;">Optional Photo Behind Text</h3>
+            <h3 class="sub-heading-spaced">Optional Photo Behind Text</h3>
             <p class="helper-text">
-              Add a photo or graphic behind your slide text. (To preview a finished image with no text, use <strong>Test Existing Image</strong> above.)
+              Add a photo or graphic behind your slide text. (Want to preview a finished Canva or AI image? Use <a href="test.html">Test Your Image</a>.)
             </p>
             <div id="bg-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload background image by clicking or dropping a file">
               <input type="file" id="bg-file-input" accept="image/*" class="sr-only">
@@ -649,29 +554,8 @@
     </section>
   </main>
 
-  <!-- EDUCATIONAL MODAL: WHY 256x96 & NO QR CODES -->
-  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title">
-    <div class="dialog-header">
-      <h2 id="guide-title">Why the School Marquee Needs Big Text (and No QR Codes)</h2>
-      <button type="button" id="close-guide-btn" class="btn btn-ghost btn-sm" aria-label="Close guide">Close</button>
-    </div>
-    <div class="dialog-body">
-      <p>
-        Our outdoor LED marquee is <strong>256 pixels wide by 96 pixels tall</strong> — about 1/10th the width of a phone screen.
-      </p>
-      <ul>
-        <li><strong>Small text turns into illegible blocks:</strong> Letters shorter than 12–14 pixels tall only have a handful of LED lights to form curves like "e", "a", and "s".</li>
-        <li><strong>Drive-by QR codes don't scan:</strong> Passing cars only see a slide for 2–3 seconds. For <em>walk-up or parked pickup</em> testing, Tab 5 (<strong>5. QR Code</strong>) can generate a pixel-locked 3×3 LED code using a short URL.</li>
-        <li><strong>Keep it under 10 words:</strong> Families drive past in 2–3 seconds. Big bold text with high contrast reads cleanly from the street.</li>
-      </ul>
-      <p class="dialog-privacy">
-        <strong>Privacy:</strong> This tool runs 100% in your web browser. Uploaded photos and logos never leave your computer or phone.
-      </p>
-    </div>
-  </dialog>
-
   <footer class="site-footer">
-    <p>Springer Marquee Slide Creator &bull; Runs 100% locally in your browser &bull; Exports exact 256×96 JPG</p>
+    <p>Springer Elementary Marquee Suite &bull; 100% local in your browser &bull; <a href="index.html">Milestones</a> &bull; <a href="test.html">Test Your Image</a> &bull; <a href="studio.html">Create Your Slide</a></p>
   </footer>
 </body>
 </html>

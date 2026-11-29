@@ -77,7 +77,7 @@
         checks.push({
           level: 'warn',
           title: 'Different Shape (' + iw + '×' + ih + ' vs 8:3 sign)',
-          detail: '"Fit Whole Image" adds black sidebars; "Fill & Crop" trims top/bottom edges.'
+          detail: 'Contain adds sidebars; Cover fills the sign and trims edges.'
         });
       } else {
         checks.push({
@@ -91,7 +91,7 @@
     checks.push({
       level: 'warn',
       title: 'Check LED View Readability',
-      detail: 'Make sure text looks crisp in LED Matrix View — fine print & QR codes blur outdoors.'
+      detail: 'Check LED Dots view — tiny text and unaligned QR codes can blur outdoors.'
     });
 
     return checks;
@@ -182,7 +182,7 @@
       checks.push({
         level: 'error',
         title: 'Text extends off-screen',
-        detail: 'Turn on "Auto-fit long lines", shorten text, or reduce font size.'
+        detail: 'Turn on "Auto-fit width", shorten text, or reduce font size.'
       });
     }
 
@@ -272,7 +272,7 @@
             totalPx +
             '×' +
             totalPx +
-            ' px — crisp for walk-up scanning (not passing cars).'
+            ' px — crisp for instant walk-up scanning (not passing cars).'
         });
       } else if (qr.qrScale === 2) {
         checks.push({

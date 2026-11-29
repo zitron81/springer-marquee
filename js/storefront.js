@@ -356,29 +356,12 @@
       els.paybeeDatePreview.textContent = mmddyyyy || 'Pick a date in Step 2';
     }
 
-    var email = Cfg.volunteerEmail || 'marquee@springerpta.org';
-    var subject = 'Marquee Milestone Slide - ' + (mmddyyyy || 'Date TBD') + ' - ' + (state.lines[1].text || state.lines[0].text || 'Slide');
-    var bodyLines = [
-      'Hi Springer PTA Marquee Team,',
-      '',
-      'I donated ' + (Cfg.priceLabel || '$20') + ' on PayBee for a Marquee Milestone slide.',
-      'Requested display date: ' + (mmddyyyy || '[Enter date]'),
-      'Slide message: ' + paybeeMsg,
-      '',
-      '*** I have attached my 256x96 JPG slide: ' + filename + ' ***',
-      '',
-      'PayBee receipt / buyer email: [Your PayBee email or confirmation #]'
+    var detailsLines = [
+      'Requested Display Date: ' + (mmddyyyy || '[Enter date]'),
+      'Slide Message: ' + paybeeMsg,
+      'Slide JPG File: ' + filename
     ];
-    if (els.emailPtaBtn) {
-      els.emailPtaBtn.href =
-        'mailto:' +
-        encodeURIComponent(email) +
-        '?subject=' +
-        encodeURIComponent(subject) +
-        '&body=' +
-        encodeURIComponent(bodyLines.join('\n'));
-    }
-    els._emailDetailsText = 'To: ' + email + '\nSubject: ' + subject + '\n\n' + bodyLines.join('\n');
+    els._submissionDetailsText = detailsLines.join('\n');
   }
 
   function scheduleSizeEstimate() {
@@ -413,6 +396,7 @@
 
     if (els.actualCanvas) {
       var actx = els.actualCanvas.getContext('2d');
+      actx.imageSmoothingEnabled = false;
       actx.clearRect(0, 0, P.WIDTH, P.HEIGHT);
       actx.drawImage(sourceCanvas, 0, 0);
     }
@@ -826,17 +810,20 @@
     if (els.ptaPageLink && Cfg.ptaMilestonesPageUrl) {
       els.ptaPageLink.href = Cfg.ptaMilestonesPageUrl;
     }
-    if (Cfg.submissionFormUrl) {
-      if (els.submitFormBtn) {
+    if (els.submitFormBtn) {
+      if (Cfg.submissionFormUrl) {
         els.submitFormBtn.href = Cfg.submissionFormUrl;
-        els.submitFormBtn.hidden = false;
+        els.submitFormBtn.target = '_blank';
+        els.submitFormBtn.rel = 'noopener noreferrer';
+      } else {
+        els.submitFormBtn.href = '#checkout';
+        els.submitFormBtn.removeAttribute('target');
+        els.submitFormBtn.removeAttribute('rel');
       }
-      if (els.emailPtaBtn) els.emailPtaBtn.hidden = true;
-      if (els.copyEmailDetailsBtn) els.copyEmailDetailsBtn.hidden = true;
-      if (els.step3Description) {
-        els.step3Description.textContent =
-          'After paying on PayBee, upload the 256×96 JPG you saved in Step 1 using our quick PTA submission form.';
-      }
+    }
+    if (els.fallbackEmailLink && Cfg.volunteerEmail) {
+      els.fallbackEmailLink.href = 'mailto:' + Cfg.volunteerEmail;
+      els.fallbackEmailLink.textContent = Cfg.volunteerEmail;
     }
   }
 
@@ -944,7 +931,7 @@
       els.photoRemoveBtn.addEventListener('click', function () {
         state.photoSlot.img = null;
         state.photoSlot.dataUrl = '';
-        state.decoMode = 'sticker';
+        state.decoMode = state.artId ? 'none' : 'sticker';
         syncControlsFromState();
         syncLayoutForDecoration().then(renderAll);
       });
@@ -1077,15 +1064,27 @@
       });
     }
 
-    // Step 3 Copy Email Details
-    if (els.copyEmailDetailsBtn) {
-      els.copyEmailDetailsBtn.addEventListener('click', function () {
-        copyText(els._emailDetailsText || '')
+    // Step 3 Google Drive Upload & Copy Details
+    if (els.submitFormBtn) {
+      els.submitFormBtn.addEventListener('click', function (e) {
+        if (!Cfg.submissionFormUrl) {
+          e.preventDefault();
+          showFeedback(
+            els.step3Feedback,
+            'Google Drive link coming soon — add submissionFormUrl in js/config.js when ready.'
+          );
+        }
+      });
+    }
+
+    if (els.copySubmissionDetailsBtn) {
+      els.copySubmissionDetailsBtn.addEventListener('click', function () {
+        copyText(els._submissionDetailsText || '')
           .then(function () {
-            showFeedback(els.step3Feedback, 'Copied email address, subject & message!');
+            showFeedback(els.step3Feedback, 'Copied date, message & filename!');
           })
           .catch(function () {
-            showFeedback(els.step3Feedback, 'Email ' + (Cfg.volunteerEmail || 'marquee@springerpta.org'));
+            showFeedback(els.step3Feedback, 'Select and copy your message & date from Step 2.');
           });
       });
     }
@@ -1136,9 +1135,9 @@
     els.ptaPageLink = $('pta-page-link');
     els.step3Description = $('step3-description');
     els.submitFormBtn = $('submit-form-btn');
-    els.emailPtaBtn = $('email-pta-btn');
-    els.copyEmailDetailsBtn = $('copy-email-details-btn');
+    els.copySubmissionDetailsBtn = $('copy-submission-details-btn');
     els.step3Feedback = $('step3-feedback');
+    els.fallbackEmailLink = $('fallback-email-link');
   }
 
   function init() {

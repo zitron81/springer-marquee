@@ -13,10 +13,9 @@
     leadTimeNote: 'Please order at least 3 school days before your requested display date.',
     paybeeUrl: 'https://paybee.io/quickpay.html?handle=springerpta#optionList',
     ptaMilestonesPageUrl: 'https://www.springerpta.org/milestones',
-    // Optional: Paste a PTA Google Form URL (with a File Upload field) here to make
-    // Step 3 link directly to the form instead of opening an email client.
+    // Paste the PTA Google Drive folder or Google Form upload URL here when ready.
     submissionFormUrl: '',
-    // Replace with the real PTA marquee volunteer email address when ready.
-    volunteerEmail: 'marquee@springerpta.org'
+    // Temporary PTA contact email for custom design requests; replace when ready.
+    volunteerEmail: 'president@springerpta.org'
   };
 })(window);

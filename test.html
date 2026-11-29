@@ -105,6 +105,15 @@
           <p class="filename-row">
             File: <code id="filename-preview">test-slide-256x96.jpg</code>
           </p>
+          <details class="export-options">
+            <summary>JPG Quality Options</summary>
+            <div class="control-row">
+              <label for="jpg-quality">
+                Image Quality: <strong id="jpg-quality-val">95%</strong>
+              </label>
+              <input type="range" id="jpg-quality" min="85" max="100" step="1" value="95">
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -115,15 +124,18 @@
         <h2 class="step-heading">1. Upload &amp; Fit Your Image</h2>
 
         <label id="test-dropzone" class="dropzone" for="test-file-input">
-          <input type="file" id="test-file-input" accept="image/*">
-          <span class="dropzone-title">Click to choose an image (PNG, JPG, WebP)</span>
-          <span class="dropzone-sub">Runs 100% in your browser — nothing is uploaded to any server</span>
+          <input type="file" id="test-file-input" accept="image/*" class="sr-only">
+          <strong>Choose or Drop Your Finished Image</strong>
+          <span>PNG, JPG, WebP, or GIF &bull; 100% local in your browser</span>
         </label>
 
         <div id="test-image-controls" class="deco-panel" hidden>
-          <div class="file-meta-row">
+          <div class="bg-meta-row">
             <span id="test-image-meta" class="meta-pill"></span>
-            <button type="button" id="test-remove-btn" class="btn btn-danger btn-sm">Remove Image</button>
+            <div class="test-meta-actions">
+              <button type="button" id="test-center-btn" class="btn btn-outline btn-sm">Center &amp; Reset Zoom</button>
+              <button type="button" id="test-remove-btn" class="btn btn-danger btn-sm">Remove Image</button>
+            </div>
           </div>
 
           <div class="split-controls">
@@ -136,8 +148,21 @@
               </select>
             </div>
             <div class="field">
-              <label for="test-bg-color">Letterbox Fill Color</label>
-              <input type="color" id="test-bg-color" value="#000000">
+              <span class="field-label">Quick Resize</span>
+              <div class="bg-quick-actions">
+                <button type="button" class="btn btn-outline btn-sm" data-test-quick="fit-w">Fit Width</button>
+                <button type="button" class="btn btn-outline btn-sm" data-test-quick="fit-h">Fit Height</button>
+                <button type="button" class="btn btn-outline btn-sm" data-test-quick="stretch">Stretch 256×96</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="test-bg-color">Letterbox Fill Color</label>
+            <div class="test-bg-fill-row">
+              <input type="color" id="test-bg-color" value="#000000" title="Backdrop fill color">
+              <button type="button" class="btn btn-outline btn-sm" data-test-bg-color="#000000">Black</button>
+              <button type="button" class="btn btn-outline btn-sm" data-test-bg-color="#ffffff">White</button>
             </div>
           </div>
 
@@ -146,7 +171,7 @@
               <span>Zoom</span>
               <span id="test-zoom-val">1.00×</span>
             </span>
-            <input type="range" id="test-zoom" min="0.4" max="3" step="0.05" value="1">
+            <input type="range" id="test-zoom" min="0.2" max="4" step="0.02" value="1">
           </label>
 
           <div class="split-controls">
@@ -155,37 +180,33 @@
                 <span>Move Left / Right</span>
                 <span id="test-offset-x-val">0 px</span>
               </span>
-              <input type="range" id="test-offset-x" min="-180" max="180" step="1" value="0">
+              <input type="range" id="test-offset-x" min="-220" max="220" step="1" value="0">
             </label>
             <label class="range-field">
               <span class="range-field-head">
                 <span>Move Up / Down</span>
                 <span id="test-offset-y-val">0 px</span>
               </span>
-              <input type="range" id="test-offset-y" min="-90" max="90" step="1" value="0">
+              <input type="range" id="test-offset-y" min="-120" max="120" step="1" value="0">
             </label>
-          </div>
-
-          <div>
-            <button type="button" id="test-center-btn" class="btn btn-outline btn-sm">Center Image</button>
           </div>
         </div>
       </div>
 
       <div class="card">
         <h2 class="step-heading">Tips for Canva, ChatGPT &amp; Gemini</h2>
-        <p class="field-hint" style="margin-top: 0; font-size: 0.88rem;">
+        <p class="tips-lead">
           Our marquee uses a wide <strong>8:3 ratio</strong>. Designing at a square or 16:9 ratio leaves black bars or stretches faces.
         </p>
-        <ul style="padding-left: 1.2rem; font-size: 0.88rem; margin: 0.65rem 0;">
+        <ul class="tips-list">
           <li><strong>Best Canvas Size (Canva / Slides):</strong> <code>1024 × 384 px</code> or <code>2560 × 960 px</code> (exact 8:3 wide banner).</li>
           <li><strong>Keep Text Huge &amp; Bold:</strong> Stick to 3–8 short words with high contrast against the background.</li>
-          <li><strong>Avoid Tiny Details or QR Codes:</strong> Passing cars only see a slide for 2–3 seconds.</li>
+          <li><strong>Need a QR Code?</strong> Unaligned QR codes from Canva can blur on LEDs — use <a href="studio.html">Create Your Slide (5. QR Code)</a> for a pixel-locked QR code that scans instantly.</li>
         </ul>
 
-        <div class="copy-helper-box" style="margin-top: 0.75rem;">
+        <div class="copy-helper-box ai-prompt-box">
           <span class="copy-label">Ready-Made ChatGPT / Gemini Prompt (8:3 Banner)</span>
-          <p id="ai-prompt-text" style="margin: 0.2rem 0 0.45rem; font-size: 0.82rem; color: var(--text-main);">
+          <p id="ai-prompt-text" class="ai-prompt-text">
             Create a bright, high-contrast outdoor LED sign banner in a wide 8:3 aspect ratio (e.g. 2560x960 pixels) for an elementary school birthday slide. Big chunky bold text saying "HAPPY 8TH BIRTHDAY MAYA!", dark or vibrant background, minimal clutter, no tiny text, leave clean space on the left for a photo or balloon.
           </p>
           <button type="button" id="copy-ai-prompt-btn" class="btn btn-outline btn-sm">
@@ -198,14 +219,14 @@
 
     <!-- BOTTOM ACTION STRIP -->
     <section class="card" aria-label="Next steps">
-      <div class="studio-handoff-row" style="border: none; background: transparent; padding: 0;">
+      <div class="studio-handoff-row tester-next-row">
         <div>
           <strong>Slide looks great on the LED preview?</strong>
-          <span style="display: block; font-size: 0.84rem; color: var(--text-muted);">
+          <span class="tester-next-sub">
             Donate $20 on PayBee or build a template slide in seconds.
           </span>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <div class="tester-next-actions">
           <a id="tester-paybee-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-paybee">
             Pay $20 on PayBee ↗
           </a>
@@ -218,7 +239,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Springer Marquee Image Tester &bull; Runs 100% locally in your browser &bull; Exports exact 256×96 JPG</p>
+    <p>Springer Elementary Marquee Suite &bull; 100% local in your browser &bull; <a href="index.html">Milestones</a> &bull; <a href="test.html">Test Your Image</a> &bull; <a href="studio.html">Create Your Slide</a></p>
   </footer>
 </body>
 </html>

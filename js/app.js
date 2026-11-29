@@ -17,7 +17,7 @@
   var sourceCtx = sourceCanvas.getContext('2d');
 
   var state = {
-    appMode: 'create', // 'create' | 'test'
+    appMode: 'create',
     presetId: 'springer-stingers',
     previewMode: 'led',
     bgStyle: 'solid',
@@ -45,15 +45,6 @@
     bgOffsetY: 0,
     bgScrim: 0.35,
     overlays: [], // [{ id, name, src, img, x, y, size, rotation, layer }]
-    testImage: null, // { name, img, dataUrl }
-    testFit: 'contain',
-    testZoom: 1,
-    testUnlockAspect: false,
-    testScaleX: 1,
-    testScaleY: 1,
-    testOffsetX: 0,
-    testOffsetY: 0,
-    testBgColor: '#000000',
     jpgQuality: 0.95,
     qrDraft: {
       url: 'https://springerpta.org',
@@ -382,13 +373,6 @@
   }
 
   function buildFilename() {
-    if (state.appMode === 'test') {
-      if (state.testImage && state.testImage.name) {
-        var base = slugifyPart(state.testImage.name.replace(/\.[^.]+$/, ''));
-        return (base || 'tested-slide') + '-256x96.jpg';
-      }
-      return 'tested-slide-256x96.jpg';
-    }
     return buildBaseSlug() + '-256x96.jpg';
   }
 
@@ -595,10 +579,6 @@
 
   function scheduleSizeEstimate() {
     if (uiState.sizeTimer) clearTimeout(uiState.sizeTimer);
-    if (state.appMode === 'test' && !(state.testImage && state.testImage.img)) {
-      els.fileSizeBadge.textContent = '256×96 JPG';
-      return;
-    }
     uiState.sizeTimer = setTimeout(function () {
       R.exportJpgBlob(sourceCanvas, state.jpgQuality)
         .then(function (blob) {
@@ -674,13 +654,19 @@
   function renderAll() {
     var metrics = R.renderSource(sourceCtx, state);
     uiState.lastMetrics = metrics;
-    R.renderDisplay(els.displayCanvas, sourceCanvas, state, uiState, metrics);
+
+    var isPhotoMode = state.previewMode === 'photo';
+    if (els.photoPreviewWrap) els.photoPreviewWrap.hidden = !isPhotoMode;
+    if (els.marqueeBezel) els.marqueeBezel.hidden = isPhotoMode;
+
+    if (isPhotoMode && els.photoPreviewCanvas) {
+      R.renderPhotoMockup(els.photoPreviewCanvas, sourceCanvas, 'preview');
+    } else if (els.displayCanvas) {
+      R.renderDisplay(els.displayCanvas, sourceCanvas, state, uiState, metrics);
+    }
 
     if (state.bgImage && state.bgImage.img) {
       updateImageMetaLabel(els.bgImageMeta, state.bgImage, metrics.bgImageMetrics);
-    }
-    if (state.testImage && state.testImage.img) {
-      updateImageMetaLabel(els.testImageMeta, state.testImage, metrics.testImageMetrics);
     }
 
     // Update 1:1 actual size canvas
@@ -693,10 +679,8 @@
     var checks = A.analyze(state, metrics);
     renderChecks(checks);
 
-    // Export button readiness in Test mode
-    var canExport = state.appMode === 'create' || Boolean(state.testImage && state.testImage.img);
-    els.downloadBtn.disabled = !canExport;
-    els.downloadBtnLabel.textContent = canExport ? 'Download 256×96 JPG' : 'Upload an Image to Export';
+    els.downloadBtn.disabled = false;
+    els.downloadBtnLabel.textContent = 'Download 256×96 JPG';
 
     // Update filename preview and JPG file size estimate
     els.filenamePreview.textContent = buildFilename();
@@ -787,7 +771,7 @@
     var html = '';
     for (var i = 0; i < len; i++) {
       var line = state.lines[i];
-      var isSel = state.appMode === 'create' && selLineIdx === i;
+      var isSel = selLineIdx === i;
       var upDisabled = i === 0 ? ' disabled' : '';
       var downDisabled = i === len - 1 ? ' disabled' : '';
       var dupDisabled = len >= MAX_LINES ? ' disabled' : '';
@@ -1038,12 +1022,12 @@
       var cards = els.linesStack.querySelectorAll('[data-line-card]');
       for (var l = 0; l < cards.length; l++) {
         var cIdx = Number(cards[l].getAttribute('data-line-card'));
-        cards[l].classList.toggle('is-selected', state.appMode === 'create' && selLineIdx === cIdx);
+        cards[l].classList.toggle('is-selected', selLineIdx === cIdx);
       }
     }
 
     // Quick selection bar right below bezel
-    if (state.appMode !== 'create' || (!selOv && selLineIdx === null)) {
+    if (state.previewMode === 'photo' || (!selOv && selLineIdx === null)) {
       els.quickSelectionBar.hidden = true;
     } else if (selOv && selOv.kind === 'qr') {
       els.quickSelectionBar.hidden = false;
@@ -1171,20 +1155,10 @@
   }
 
   function syncControlsFromState() {
-    var isCreate = state.appMode === 'create';
-
-    // Mode switcher & panels
-    els.modeCreateBtn.classList.toggle('is-active', isCreate);
-    els.modeCreateBtn.setAttribute('aria-pressed', isCreate ? 'true' : 'false');
-    els.modeTestBtn.classList.toggle('is-active', !isCreate);
-    els.modeTestBtn.setAttribute('aria-pressed', !isCreate ? 'true' : 'false');
-    els.createModePanel.hidden = !isCreate;
-    els.testModePanel.hidden = isCreate;
-    els.resetBtn.hidden = !isCreate;
-    if (els.projectFileBox) els.projectFileBox.hidden = !isCreate;
-    els.canvasInteractionHint.textContent = isCreate
-      ? 'Click any text or sticker to drag or rotate'
-      : 'Drop an image onto the sign or drag to pan';
+    els.canvasInteractionHint.textContent =
+      state.previewMode === 'photo'
+        ? 'Previewing on the real sign — switch to LED Dots or Crisp View to drag or rotate'
+        : 'Click any text or sticker to drag or rotate';
 
     // Preview mode buttons
     var modeBtns = document.querySelectorAll('[data-preview-mode]');
@@ -1252,28 +1226,6 @@
     els.bgOffsetYVal.textContent = Math.round(state.bgOffsetY) + ' px';
     els.bgScrim.value = String(Math.round(state.bgScrim * 100));
     els.bgScrimVal.textContent = Math.round(state.bgScrim * 100) + '%';
-
-    // Test mode controls
-    var hasTestImg = Boolean(state.testImage && state.testImage.img);
-    els.testImageControls.hidden = !hasTestImg;
-    if (hasTestImg) {
-      updateImageMetaLabel(els.testImageMeta, state.testImage, uiState.lastMetrics && uiState.lastMetrics.testImageMetrics);
-    }
-    els.testFit.value = state.testFit;
-    els.testBgColor.value = state.testBgColor || '#000000';
-    els.testUnlockAspect.checked = Boolean(state.testUnlockAspect);
-    els.testZoomWrap.hidden = Boolean(state.testUnlockAspect);
-    els.testScaleXyWrap.hidden = !state.testUnlockAspect;
-    els.testZoom.value = String(state.testZoom);
-    els.testZoomVal.textContent = Math.round(state.testZoom * 100) + '%';
-    els.testScaleX.value = String(state.testScaleX);
-    els.testScaleXVal.textContent = Math.round(state.testScaleX * 100) + '%';
-    els.testScaleY.value = String(state.testScaleY);
-    els.testScaleYVal.textContent = Math.round(state.testScaleY * 100) + '%';
-    els.testOffsetX.value = String(state.testOffsetX);
-    els.testOffsetXVal.textContent = Math.round(state.testOffsetX) + ' px';
-    els.testOffsetY.value = String(state.testOffsetY);
-    els.testOffsetYVal.textContent = Math.round(state.testOffsetY) + ' px';
 
     // Quality
     els.jpgQuality.value = String(Math.round(state.jpgQuality * 100));
@@ -1367,15 +1319,6 @@
       layout.quietZone +
       '-sq white border • 0° locked';
     els.qrPayloadPreview.textContent = 'Encoded (' + data.payload.length + ' chars): ' + data.payload;
-  }
-
-  function setAppMode(mode) {
-    if (mode !== 'create' && mode !== 'test') return;
-    state.appMode = mode;
-    uiState.selection = null;
-    uiState.drag = null;
-    syncControlsFromState();
-    renderAll();
   }
 
   function setStickyPreview(enabled) {
@@ -1716,28 +1659,6 @@
       });
   }
 
-  function handleTestFile(file) {
-    if (!file) return;
-    readFileAsDataUrl(file)
-      .then(function (dataUrl) {
-        return loadImageFromSrc(dataUrl).then(function (img) {
-          state.testImage = { name: file.name, img: img, dataUrl: dataUrl };
-          state.testFit = 'contain';
-          state.testZoom = 1;
-          state.testUnlockAspect = false;
-          state.testScaleX = 1;
-          state.testScaleY = 1;
-          state.testOffsetX = 0;
-          state.testOffsetY = 0;
-          syncControlsFromState();
-          renderAll();
-        });
-      })
-      .catch(function (err) {
-        alert(err.message || 'Could not load image file.');
-      });
-  }
-
   function handleOverlayFile(file) {
     if (!file) return;
     readFileAsDataUrl(file)
@@ -1796,7 +1717,7 @@
   }
 
   function getSelectionBox() {
-    if (!uiState.selection || state.appMode !== 'create') return null;
+    if (!uiState.selection) return null;
     if (uiState.selection.type === 'overlay') {
       var ov = getOverlayById(uiState.selection.id);
       if (ov && ov._drawW && ov._drawH) {
@@ -1902,9 +1823,9 @@
       return dt.types && Array.prototype.indexOf.call(dt.types, 'Files') !== -1;
     }
 
-    // Allow dropping an image file in Test mode, or a .marquee.json file in Create mode
+    // Allow dropping a .marquee.json project file onto the sign bezel
     els.marqueeBezel.addEventListener('dragover', function (ev) {
-      if (state.appMode === 'test' || (state.appMode === 'create' && isJsonDrop(ev))) {
+      if (isJsonDrop(ev)) {
         ev.preventDefault();
         els.marqueeBezel.classList.add('is-dragover');
       }
@@ -1916,10 +1837,7 @@
       els.marqueeBezel.classList.remove('is-dragover');
       var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
       if (!file) return;
-      if (state.appMode === 'test') {
-        ev.preventDefault();
-        handleTestFile(file);
-      } else if (state.appMode === 'create' && (/\.json$/i.test(file.name) || file.type === 'application/json')) {
+      if (/\.json$/i.test(file.name) || file.type === 'application/json') {
         ev.preventDefault();
         handleProjectFile(file);
       }
@@ -1927,20 +1845,6 @@
 
     canvas.addEventListener('pointerdown', function (ev) {
       var pt = canvasPointToLogical(ev);
-
-      if (state.appMode === 'test') {
-        if (state.testImage && state.testImage.img) {
-          uiState.drag = {
-            type: 'test-bg',
-            startX: pt.x,
-            startY: pt.y,
-            origOffsetX: state.testOffsetX,
-            origOffsetY: state.testOffsetY
-          };
-          canvas.setPointerCapture(ev.pointerId);
-        }
-        return;
-      }
 
       // 1. Rotation handle of active selection
       var handleHit = hitTestRotationHandle(pt);
@@ -2048,10 +1952,6 @@
       var pt = canvasPointToLogical(ev);
 
       if (!uiState.drag) {
-        if (state.appMode === 'test') {
-          canvas.style.cursor = state.testImage && state.testImage.img ? 'grab' : 'default';
-          return;
-        }
         if (hitTestRotationHandle(pt)) {
           canvas.style.cursor = 'grab';
         } else if (hitTestResizeHandle(pt)) {
@@ -2135,15 +2035,6 @@
         els.bgOffsetY.value = String(state.bgOffsetY);
         els.bgOffsetYVal.textContent = state.bgOffsetY + ' px';
         renderAll();
-      } else if (uiState.drag.type === 'test-bg') {
-        canvas.style.cursor = 'grabbing';
-        state.testOffsetX = clamp(Math.round(uiState.drag.origOffsetX + (pt.x - uiState.drag.startX)), -220, 220);
-        state.testOffsetY = clamp(Math.round(uiState.drag.origOffsetY + (pt.y - uiState.drag.startY)), -120, 120);
-        els.testOffsetX.value = String(state.testOffsetX);
-        els.testOffsetXVal.textContent = state.testOffsetX + ' px';
-        els.testOffsetY.value = String(state.testOffsetY);
-        els.testOffsetYVal.textContent = state.testOffsetY + ' px';
-        renderAll();
       }
     });
 
@@ -2162,7 +2053,7 @@
 
     // Keyboard accessibility for nudging & rotating selected text or sticker
     canvas.addEventListener('keydown', function (ev) {
-      if (state.appMode !== 'create' || !uiState.selection) return;
+      if (!uiState.selection) return;
 
       if (ev.key === 'Escape') {
         uiState.selection = null;
@@ -2260,29 +2151,8 @@
   }
 
   function bindEvents() {
-    // Modal guide
-    els.openGuideBtn.addEventListener('click', function () {
-      if (els.guideDialog.showModal) els.guideDialog.showModal();
-      else els.guideDialog.setAttribute('open', '');
-    });
-    els.closeGuideBtn.addEventListener('click', function () {
-      if (els.guideDialog.close) els.guideDialog.close();
-      else els.guideDialog.removeAttribute('open');
-    });
-    els.guideDialog.addEventListener('click', function (ev) {
-      if (ev.target === els.guideDialog && els.guideDialog.close) {
-        els.guideDialog.close();
-      }
-    });
-
     // Global delegated clicks
     document.addEventListener('click', function (ev) {
-      var appModeBtn = ev.target.closest('[data-app-mode]');
-      if (appModeBtn) {
-        setAppMode(appModeBtn.getAttribute('data-app-mode'));
-        return;
-      }
-
       var modeBtn = ev.target.closest('[data-preview-mode]');
       if (modeBtn) {
         state.previewMode = modeBtn.getAttribute('data-preview-mode');
@@ -2299,10 +2169,15 @@
 
       var builtinBgBtn = ev.target.closest('[data-builtin-bg]');
       if (builtinBgBtn) {
-        applyBuiltinBackground(
-          builtinBgBtn.getAttribute('data-builtin-bg'),
-          builtinBgBtn.getAttribute('data-builtin-bg-name')
-        );
+        var clickedArtId = builtinBgBtn.getAttribute('data-builtin-bg');
+        if (state.bgImage && state.bgImage.artId === clickedArtId) {
+          state.bgImage = null;
+          state.bgScrim = 0.35;
+          syncControlsFromState();
+          renderAll();
+        } else {
+          applyBuiltinBackground(clickedArtId, builtinBgBtn.getAttribute('data-builtin-bg-name'));
+        }
         return;
       }
 
@@ -2471,23 +2346,12 @@
         applyQuickImageResize('bg', bgQuickBtn.getAttribute('data-bg-quick'));
         return;
       }
-
-      var testQuickBtn = ev.target.closest('[data-test-quick]');
-      if (testQuickBtn) {
-        applyQuickImageResize('test', testQuickBtn.getAttribute('data-test-quick'));
-        return;
-      }
-
-      var testBgFillBtn = ev.target.closest('[data-test-bg-color]');
-      if (testBgFillBtn) {
-        state.testBgColor = testBgFillBtn.getAttribute('data-test-bg-color');
-        els.testBgColor.value = state.testBgColor;
-        renderAll();
-      }
     });
 
     els.resetBtn.addEventListener('click', function () {
-      applyPreset('springer-stingers', true);
+      if (window.confirm('Reset slide back to the default Springer Stingers template? Unsaved changes will be lost.')) {
+        applyPreset('springer-stingers', true);
+      }
     });
 
     if (els.stickyPreviewToggle) {
@@ -2743,7 +2607,6 @@
 
     bindDropzone(els.bgDropzone, els.bgFileInput, handleBgFile);
     bindDropzone(els.overlayDropzone, els.overlayFileInput, handleOverlayFile);
-    bindDropzone(els.testDropzone, els.testFileInput, handleTestFile);
 
     function bindImageResizeControls(prefix) {
       els[prefix + 'Fit'].addEventListener('change', function () {
@@ -2810,16 +2673,11 @@
     }
 
     bindImageResizeControls('bg');
-    bindImageResizeControls('test');
 
     els.bgScrim.addEventListener('input', function () {
       var pct = Number(els.bgScrim.value);
       state.bgScrim = pct / 100;
       els.bgScrimVal.textContent = pct + '%';
-      renderAll();
-    });
-    els.testBgColor.addEventListener('input', function () {
-      state.testBgColor = els.testBgColor.value;
       renderAll();
     });
 
@@ -2992,14 +2850,12 @@
 
   function cacheElements() {
     els.brandLogoImg = $('brand-logo-img');
-    els.modeCreateBtn = $('mode-create-btn');
-    els.modeTestBtn = $('mode-test-btn');
-    els.createModePanel = $('create-mode-panel');
-    els.testModePanel = $('test-mode-panel');
 
     els.previewStageCard = $('preview-stage-card');
     els.stickyPreviewToggle = $('sticky-preview-toggle');
     els.stickyPreviewLabel = $('sticky-preview-label');
+    els.photoPreviewWrap = $('photo-preview-wrap');
+    els.photoPreviewCanvas = $('photo-preview-canvas');
     els.marqueeBezel = $('marquee-bezel');
     els.displayCanvas = $('display-canvas');
     els.actualCanvas = $('actual-canvas');
@@ -3017,9 +2873,6 @@
     els.openProjectInput = $('open-project-input');
     els.projectStatus = $('project-status');
     els.resetBtn = $('reset-btn');
-    els.openGuideBtn = $('open-guide-btn');
-    els.closeGuideBtn = $('close-guide-btn');
-    els.guideDialog = $('guide-dialog');
     els.presetsGrid = $('presets-grid');
 
     els.quickSelectionBar = $('quick-selection-bar');
@@ -3084,28 +2937,6 @@
     els.bgCenterBtn = $('bg-center-btn');
     els.bgRemoveBtn = $('bg-remove-btn');
 
-    els.testDropzone = $('test-dropzone');
-    els.testFileInput = $('test-file-input');
-    els.testImageControls = $('test-image-controls');
-    els.testImageMeta = $('test-image-meta');
-    els.testFit = $('test-fit');
-    els.testBgColor = $('test-bg-color');
-    els.testZoomWrap = $('test-zoom-wrap');
-    els.testZoom = $('test-zoom');
-    els.testZoomVal = $('test-zoom-val');
-    els.testUnlockAspect = $('test-unlock-aspect');
-    els.testScaleXyWrap = $('test-scale-xy-wrap');
-    els.testScaleX = $('test-scale-x');
-    els.testScaleXVal = $('test-scale-x-val');
-    els.testScaleY = $('test-scale-y');
-    els.testScaleYVal = $('test-scale-y-val');
-    els.testOffsetX = $('test-offset-x');
-    els.testOffsetXVal = $('test-offset-x-val');
-    els.testOffsetY = $('test-offset-y');
-    els.testOffsetYVal = $('test-offset-y-val');
-    els.testCenterBtn = $('test-center-btn');
-    els.testRemoveBtn = $('test-remove-btn');
-
     els.overlayDropzone = $('overlay-dropzone');
     els.overlayFileInput = $('overlay-file-input');
     els.builtinStickersGrid = $('builtin-stickers-grid');
@@ -3149,6 +2980,9 @@
       els.brandLogoImg.src = logoSticker.src;
     }
     bindEvents();
+    R.loadMarqueePhoto('preview').then(function () {
+      if (state.previewMode === 'photo') renderAll();
+    });
 
     var handoffRaw = null;
     try {
@@ -3163,7 +2997,7 @@
     if (handoffRaw && Proj) {
       try {
         var handoffSlide = Proj.parseProjectJson(handoffRaw);
-        applyLoadedProject(handoffSlide, 'milestone-builder').catch(function () {
+        applyLoadedProject(handoffSlide, 'Milestones Builder draft').catch(function () {
           applyPreset('springer-stingers', true);
         });
       } catch (err) {

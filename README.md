@@ -15,12 +15,12 @@ A zero-backend, 100% browser-based suite for creating, previewing, and testing e
    - Includes exact **8:3 banner specs** (`1024 × 384` or `2560 × 960`) and a 1-click copyable AI prompt.
 
 3. **`studio.html` — Create Your Slide (`Create Your Slide`)**
-   - Full slide editor for power users and volunteers: drag/rotate/resize text and stickers, custom backgrounds, pixel-locked QR codes, and editable `.marquee.json` project save/load.
+   - Full slide editor for power users and volunteers: **On Real Sign**, **LED Dots**, and **Crisp View** live preview modes, drag/rotate/resize text and stickers, custom backgrounds, pixel-locked QR codes, and editable `.marquee.json` project save/load.
    - Users can also click **"Open in Create Your Slide →"** from the storefront to transfer their draft directly into the full editor.
 
 ## Configuration (`js/config.js`) & Marquee Photo (`js/marquee-photo.js`)
 
-- Edit [js/config.js](js/config.js) to update PayBee URL, milestone info URL, volunteer email, optional Google Form upload URL, lead-time note, or price label.
+- Edit [js/config.js](js/config.js) to update PayBee URL, milestone info URL, `submissionFormUrl` (PTA Google Drive / Form upload link), volunteer email, lead-time note, or price label.
 - [js/marquee-photo.js](js/marquee-photo.js) embeds the cropped Springer marquee photo assets as inline base64 data URIs (`preview` and `card`) so `<canvas>` export remains untainted even on `file://`.
 
 ## Publish Free on GitHub Pages (3 Steps)

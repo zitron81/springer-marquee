@@ -50,7 +50,12 @@
       savedAt: new Date().toISOString(),
       slide: {
         presetId: srcState.presetId || null,
-        previewMode: srcState.previewMode === 'pixel' ? 'pixel' : 'led',
+        previewMode:
+          srcState.previewMode === 'pixel'
+            ? 'pixel'
+            : srcState.previewMode === 'photo'
+            ? 'photo'
+            : 'led',
         bgStyle: srcState.bgStyle === 'gradient' ? 'gradient' : 'solid',
         bgColor: srcState.bgColor || '#0b4f26',
         bgColor2: srcState.bgColor2 || '#052e16',
@@ -230,7 +235,7 @@
 
     return {
       presetId: typeof s.presetId === 'string' ? s.presetId : null,
-      previewMode: pickEnum(s.previewMode, ['led', 'pixel'], 'led'),
+      previewMode: pickEnum(s.previewMode, ['led', 'pixel', 'photo'], 'led'),
       bgStyle: pickEnum(s.bgStyle, ['solid', 'gradient'], 'solid'),
       bgColor: isValidHex(s.bgColor) ? s.bgColor : '#0b4f26',
       bgColor2: isValidHex(s.bgColor2) ? s.bgColor2 : '#052e16',

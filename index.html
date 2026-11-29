@@ -185,19 +185,19 @@
             </h3>
 
             <div class="segmented full-width" role="group" aria-label="Slide decoration mode">
-              <button type="button" class="seg-btn is-active" data-deco-mode="sticker" aria-pressed="true">
+              <button type="button" class="seg-btn" data-deco-mode="sticker" aria-pressed="false">
                 Cute Sticker
               </button>
               <button type="button" class="seg-btn" data-deco-mode="photo" aria-pressed="false">
                 Add Photo
               </button>
-              <button type="button" class="seg-btn" data-deco-mode="none" aria-pressed="false">
+              <button type="button" class="seg-btn is-active" data-deco-mode="none" aria-pressed="true">
                 Text Only
               </button>
             </div>
 
             <!-- STICKER PANEL -->
-            <div id="deco-sticker-panel" class="deco-panel">
+            <div id="deco-sticker-panel" class="deco-panel" hidden>
               <div>
                 <span class="control-group-label">Sticker Side</span>
                 <div class="segmented" role="group" aria-label="Sticker side">
@@ -331,17 +331,14 @@
         <div class="checkout-step">
           <h3><span class="step-num">3</span> Send Your Slide to PTA</h3>
           <p id="step3-description">
-            After paying on PayBee, send us the 256×96 JPG you saved in Step 1 so our volunteers can post it.
+            After paying on PayBee, upload the 256×96 JPG you saved in Step 1 to the Springer PTA Google Drive so our volunteers can post it.
           </p>
           <div class="checkout-actions">
-            <a id="submit-form-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" hidden>
-              Upload Slide via PTA Form ↗
+            <a id="submit-form-btn" href="#checkout" class="btn btn-primary">
+              Upload Slide to PTA Google Drive ↗
             </a>
-            <a id="email-pta-btn" href="#" class="btn btn-primary">
-              Email Slide to PTA
-            </a>
-            <button type="button" id="copy-email-details-btn" class="btn btn-outline btn-sm">
-              Copy Email Details
+            <button type="button" id="copy-submission-details-btn" class="btn btn-outline btn-sm">
+              Copy Slide Details
             </button>
             <div id="step3-feedback" class="inline-feedback" aria-live="polite"></div>
           </div>
@@ -349,13 +346,13 @@
       </div>
 
       <p class="checkout-fallback-note">
-        <strong>Prefer PTA volunteers to design it for you?</strong> No problem—donate $20 on PayBee and reply with your child's photo &amp; message, and our team will create it for you!
+        <strong>Prefer PTA volunteers to design it for you?</strong> No problem—donate $20 on PayBee and email your child's photo &amp; message to <a id="fallback-email-link" href="mailto:president@springerpta.org">president@springerpta.org</a>, and our team will create it for you!
       </p>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Springer Marquee Milestones Helper &bull; 100% browser-based &bull; <a href="studio.html">Create Your Slide</a></p>
+    <p>Springer Elementary Marquee Suite &bull; 100% local in your browser &bull; <a href="index.html">Milestones</a> &bull; <a href="test.html">Test Your Image</a> &bull; <a href="studio.html">Create Your Slide</a></p>
   </footer>
 </body>
 </html>

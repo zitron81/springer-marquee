@@ -30,7 +30,9 @@
   };
 
   var ui = {
-    sizeTimer: null
+    sizeTimer: null,
+    drag: null,
+    lastMetrics: null
   };
 
   var els = {};
@@ -132,6 +134,7 @@
 
   function renderAll() {
     var metrics = R.renderSource(sourceCtx, state);
+    ui.lastMetrics = metrics;
     var hasImage = Boolean(state.testImage && state.testImage.img);
     var isPhotoMode = state.previewMode === 'photo';
 
@@ -143,13 +146,17 @@
       R.renderPhotoMockup(els.photoPreviewCanvas, previewSrc, 'preview');
     } else if (els.displayCanvas) {
       R.renderDisplay(els.displayCanvas, sourceCanvas, state, {}, metrics);
+      els.displayCanvas.style.cursor = hasImage ? 'grab' : 'default';
     }
 
     if (els.actualCanvas) {
       var actx = els.actualCanvas.getContext('2d');
+      actx.imageSmoothingEnabled = false;
       actx.clearRect(0, 0, P.WIDTH, P.HEIGHT);
       actx.drawImage(sourceCanvas, 0, 0);
     }
+
+    updateMetaLabel(metrics);
 
     var checks = A.analyze(state, metrics);
     renderChecks(checks);
@@ -159,26 +166,61 @@
     scheduleSizeEstimate();
   }
 
+  function updateMetaLabel(metrics) {
+    if (!els.testImageMeta || !(state.testImage && state.testImage.img)) return;
+    var img = state.testImage.img;
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    var dm = metrics && metrics.testImageMetrics;
+    var label = state.testImage.name + ' • ' + iw + '×' + ih;
+    if (dm && dm.drawW && dm.drawH) {
+      label += ' → ' + dm.drawW + '×' + dm.drawH + ' px';
+    } else {
+      label += ' px';
+    }
+    els.testImageMeta.textContent = label;
+  }
+
+  function applyQuickResize(action) {
+    if (!(state.testImage && state.testImage.img)) return;
+    var img = state.testImage.img;
+    var iw = img.naturalWidth || img.width || 1;
+    var ih = img.naturalHeight || img.height || 1;
+
+    if (action === 'stretch') {
+      state.testFit = 'stretch';
+      state.testZoom = 1;
+    } else {
+      state.testFit = 'contain';
+      var containScale = Math.min(P.WIDTH / iw, P.HEIGHT / ih);
+      var targetZoom = action === 'fit-w' ? P.WIDTH / (iw * containScale) : P.HEIGHT / (ih * containScale);
+      state.testZoom = clamp(Math.round(targetZoom * 50) / 50, 0.2, 4);
+    }
+    state.testOffsetX = 0;
+    state.testOffsetY = 0;
+    syncControlsFromState();
+    renderAll();
+  }
+
   function syncControlsFromState() {
     var hasImage = Boolean(state.testImage && state.testImage.img);
     if (els.testImageControls) els.testImageControls.hidden = !hasImage;
 
-    if (hasImage && els.testImageMeta) {
-      var img = state.testImage.img;
-      var iw = img.naturalWidth || img.width;
-      var ih = img.naturalHeight || img.height;
-      els.testImageMeta.textContent = state.testImage.name + ' (' + iw + '×' + ih + ' px)';
+    if (hasImage) {
+      updateMetaLabel(ui.lastMetrics);
     }
 
     if (els.testFit) els.testFit.value = state.testFit;
     if (els.testBgColor) els.testBgColor.value = state.testBgColor;
-    if (els.testZoomWrap) els.testZoomWrap.hidden = state.testFit === 'stretch';
+    if (els.testZoomWrap) els.testZoomWrap.hidden = false;
     if (els.testZoom) els.testZoom.value = String(state.testZoom);
     if (els.testZoomVal) els.testZoomVal.textContent = state.testZoom.toFixed(2) + '×';
     if (els.testOffsetX) els.testOffsetX.value = String(state.testOffsetX);
     if (els.testOffsetXVal) els.testOffsetXVal.textContent = state.testOffsetX + ' px';
     if (els.testOffsetY) els.testOffsetY.value = String(state.testOffsetY);
     if (els.testOffsetYVal) els.testOffsetYVal.textContent = state.testOffsetY + ' px';
+    if (els.jpgQuality) els.jpgQuality.value = String(Math.round(state.jpgQuality * 100));
+    if (els.jpgQualityVal) els.jpgQualityVal.textContent = Math.round(state.jpgQuality * 100) + '%';
   }
 
   function loadImageFile(file) {
@@ -307,7 +349,7 @@
 
     if (els.testZoom) {
       els.testZoom.addEventListener('input', function () {
-        state.testZoom = clamp(parseFloat(this.value) || 1, 0.4, 3);
+        state.testZoom = clamp(parseFloat(this.value) || 1, 0.2, 4);
         if (els.testZoomVal) els.testZoomVal.textContent = state.testZoom.toFixed(2) + '×';
         renderAll();
       });
@@ -337,6 +379,77 @@
         syncControlsFromState();
         renderAll();
       });
+    }
+
+    document.addEventListener('click', function (ev) {
+      var quickBtn = ev.target.closest('[data-test-quick]');
+      if (quickBtn) {
+        applyQuickResize(quickBtn.getAttribute('data-test-quick'));
+        return;
+      }
+      var bgFillBtn = ev.target.closest('[data-test-bg-color]');
+      if (bgFillBtn) {
+        state.testBgColor = bgFillBtn.getAttribute('data-test-bg-color');
+        if (els.testBgColor) els.testBgColor.value = state.testBgColor;
+        renderAll();
+      }
+    });
+
+    if (els.jpgQuality) {
+      els.jpgQuality.addEventListener('input', function () {
+        var q = clamp(Number(this.value) || 95, 85, 100);
+        state.jpgQuality = q / 100;
+        if (els.jpgQualityVal) els.jpgQualityVal.textContent = q + '%';
+        scheduleSizeEstimate();
+      });
+    }
+
+    if (els.displayCanvas) {
+      var toLogical = function (ev) {
+        var rect = els.displayCanvas.getBoundingClientRect();
+        return {
+          x: ((ev.clientX - rect.left) / rect.width) * P.WIDTH,
+          y: ((ev.clientY - rect.top) / rect.height) * P.HEIGHT
+        };
+      };
+
+      els.displayCanvas.addEventListener('pointerdown', function (ev) {
+        if (!(state.testImage && state.testImage.img)) return;
+        var pt = toLogical(ev);
+        ui.drag = {
+          startX: pt.x,
+          startY: pt.y,
+          origOffsetX: state.testOffsetX,
+          origOffsetY: state.testOffsetY
+        };
+        els.displayCanvas.style.cursor = 'grabbing';
+        if (els.displayCanvas.setPointerCapture) {
+          els.displayCanvas.setPointerCapture(ev.pointerId);
+        }
+      });
+
+      els.displayCanvas.addEventListener('pointermove', function (ev) {
+        if (!ui.drag) return;
+        var pt = toLogical(ev);
+        state.testOffsetX = clamp(Math.round(ui.drag.origOffsetX + (pt.x - ui.drag.startX)), -220, 220);
+        state.testOffsetY = clamp(Math.round(ui.drag.origOffsetY + (pt.y - ui.drag.startY)), -120, 120);
+        if (els.testOffsetX) els.testOffsetX.value = String(state.testOffsetX);
+        if (els.testOffsetXVal) els.testOffsetXVal.textContent = state.testOffsetX + ' px';
+        if (els.testOffsetY) els.testOffsetY.value = String(state.testOffsetY);
+        if (els.testOffsetYVal) els.testOffsetYVal.textContent = state.testOffsetY + ' px';
+        renderAll();
+      });
+
+      var endDrag = function (ev) {
+        if (!ui.drag) return;
+        ui.drag = null;
+        els.displayCanvas.style.cursor = state.testImage && state.testImage.img ? 'grab' : 'default';
+        if (els.displayCanvas.hasPointerCapture && els.displayCanvas.hasPointerCapture(ev.pointerId)) {
+          els.displayCanvas.releasePointerCapture(ev.pointerId);
+        }
+      };
+      els.displayCanvas.addEventListener('pointerup', endDrag);
+      els.displayCanvas.addEventListener('pointercancel', endDrag);
     }
 
     if (els.downloadBtn) {
@@ -383,6 +496,8 @@
     els.downloadBtn = $('download-btn');
     els.fileSizeBadge = $('file-size-badge');
     els.filenamePreview = $('filename-preview');
+    els.jpgQuality = $('jpg-quality');
+    els.jpgQualityVal = $('jpg-quality-val');
     els.testDropzone = $('test-dropzone');
     els.testFileInput = $('test-file-input');
     els.testImageControls = $('test-image-controls');
