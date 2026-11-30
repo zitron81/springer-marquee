@@ -1157,7 +1157,7 @@
   function syncControlsFromState() {
     els.canvasInteractionHint.textContent =
       state.previewMode === 'photo'
-        ? 'Previewing on the real sign — switch to LED Dots or Crisp View to drag or rotate'
+        ? 'Viewing sign mock-up (local preview) — switch to LED Dots or Crisp View to drag or rotate'
         : 'Click any text or sticker to drag or rotate';
 
     // Preview mode buttons

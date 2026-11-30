@@ -128,7 +128,7 @@
     ctx.fillText('DROP YOUR IMAGE HERE', P.WIDTH / 2, P.HEIGHT / 2 - 8);
     ctx.fillStyle = '#ffd60a';
     ctx.font = '600 9px system-ui, -apple-system, sans-serif';
-    ctx.fillText('Preview at 256 × 96 on the real sign', P.WIDTH / 2, P.HEIGHT / 2 + 10);
+    ctx.fillText('Preview on a mock-up sign (not live)', P.WIDTH / 2, P.HEIGHT / 2 + 10);
     return ph;
   }
 

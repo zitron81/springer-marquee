@@ -802,7 +802,7 @@
       ctx.fillText('Drop your finished image here or upload below', dw / 2, dh / 2 - 16);
       ctx.fillStyle = '#cbd5e1';
       ctx.font = '600 18px system-ui, -apple-system, sans-serif';
-      ctx.fillText('Preview it at real 256 × 96 LED sign resolution', dw / 2, dh / 2 + 22);
+      ctx.fillText('Local 256 × 96 LED mock-up preview — nothing goes live', dw / 2, dh / 2 + 22);
       ctx.restore();
     }
 

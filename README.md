@@ -7,7 +7,7 @@ A zero-backend, 100% browser-based suite for creating, previewing, and testing e
 1. **`index.html` — Milestones (`Milestones`)**
    - Live perspective-warped example gallery showing what a **\$20 milestone slide** looks like directly on the real Springer Elementary marquee photo (no LED grid moiré on small thumbnails).
    - Mobile-first 3-step builder: pick a theme, enter your child's name/message & requested display date, and optionally add a cute sticker or a circular/rounded **framed child photo** (100% local in browser memory).
-   - Switchable live preview: **On Real Sign** (3D perspective onto the school building photo), **LED Dots**, or **Crisp View**.
+   - Switchable local preview: **Sign Mock-Up** (3D perspective onto the school building photo), **LED Dots**, or **Crisp View**.
    - Guided 3-step checkout flow: download the cleanly named `256×96` JPG (plus an optional shareable real-sign preview card), copy the pre-formatted PayBee message (`≤ 140` chars) and date (`MM/DD/YYYY`), pay on PayBee, and submit the slide.
 
 2. **`test.html` — Test Your Image (`Test Your Image`)**
@@ -15,7 +15,7 @@ A zero-backend, 100% browser-based suite for creating, previewing, and testing e
    - Includes exact **8:3 banner specs** (`1024 × 384` or `2560 × 960`) and a 1-click copyable AI prompt.
 
 3. **`studio.html` — Create Your Slide (`Create Your Slide`)**
-   - Full slide editor for power users and volunteers: **On Real Sign**, **LED Dots**, and **Crisp View** live preview modes, drag/rotate/resize text and stickers, custom backgrounds, pixel-locked QR codes, and editable `.marquee.json` project save/load.
+   - Full slide editor for power users and volunteers: **Sign Mock-Up**, **LED Dots**, and **Crisp View** local preview modes, drag/rotate/resize text and stickers, custom backgrounds, pixel-locked QR codes, and editable `.marquee.json` project save/load.
    - Users can also click **"Open in Create Your Slide →"** from the storefront to transfer their draft directly into the full editor.
 
 ## Configuration (`js/config.js`) & Marquee Photo (`js/marquee-photo.js`)
