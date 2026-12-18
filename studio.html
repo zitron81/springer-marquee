@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create Your Slide (256×96 JPG) — Springer Marquee</title>
+  <title>Build From Scratch (256×96 JPG) — Springer Marquee</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Baloo+2:wght@500;800&family=Barlow+Condensed:wght@500;700&family=Bubblegum+Sans&family=Chewy&family=DynaPuff:wght@500;700&family=Fredoka:wght@400;700&family=Luckiest+Guy&family=Montserrat:wght@500;700;800&family=Oswald:wght@400;700&family=Pacifico&family=Patrick+Hand&family=Roboto+Condensed:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -21,26 +21,43 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand-group">
+      <a href="index.html" class="brand-group">
         <div class="brand-mark" aria-hidden="true">
           <img id="brand-logo-img" alt="" width="36" height="33">
         </div>
         <div>
-          <h1>Create Your Slide</h1>
-          <p class="subtitle">Design custom 256×96 slides with fonts, stickers &amp; pixel-locked QR codes</p>
+          <div class="brand-title">Springer Elementary Marquee</div>
+          <p class="subtitle">Design, preview, or test exact 256×96 LED sign slides &bull; $20 PTA Milestones</p>
         </div>
-      </div>
-      <div class="header-actions">
-        <nav class="site-nav" aria-label="Primary">
-          <a href="index.html" class="nav-link">Milestones</a>
-          <a href="test.html" class="nav-link">Test Your Image</a>
-          <a href="studio.html" class="nav-link is-active" aria-current="page">Create Your Slide</a>
-        </nav>
-      </div>
+      </a>
+      <nav class="site-nav" aria-label="Choose how to make your marquee slide">
+        <a href="index.html" class="mode-tab">
+          <span class="mode-tab-head">
+            <span class="mode-tab-title">1. Quick Templates</span>
+            <span class="mode-tab-badge">Easiest</span>
+          </span>
+          <span class="mode-tab-desc">Pick a theme, enter a name &amp; optional photo</span>
+        </a>
+        <a href="test.html" class="mode-tab">
+          <span class="mode-tab-head">
+            <span class="mode-tab-title">2. Test an Image</span>
+            <span class="mode-tab-badge">Canva / AI</span>
+          </span>
+          <span class="mode-tab-desc">Preview a ChatGPT, Gemini, or Canva image</span>
+        </a>
+        <a href="studio.html" class="mode-tab is-active" aria-current="page">
+          <span class="mode-tab-head">
+            <span class="mode-tab-title">3. Build From Scratch</span>
+            <span class="mode-tab-badge">Full Editor</span>
+          </span>
+          <span class="mode-tab-desc">Custom fonts, drag/rotate, stickers &amp; QR</span>
+        </a>
+      </nav>
     </div>
   </header>
 
   <main class="workspace">
+    <h1 class="sr-only">Build From Scratch — Springer Marquee Studio</h1>
     <!-- HERO PREVIEW CARD -->
     <section id="preview-stage-card" class="card preview-card preview-stage-card" aria-label="Live marquee preview">
       <div class="preview-toolbar">
@@ -323,7 +340,7 @@
 
             <h3 class="sub-heading-spaced">Optional Photo Behind Text</h3>
             <p class="helper-text">
-              Add a photo or graphic behind your slide text. (Want to preview a finished Canva or AI image? Use <a href="test.html">Test Your Image</a>.)
+              Add a photo or graphic behind your slide text. (Want to preview a finished Canva or AI image? Use <a href="test.html">Test Image</a>.)
             </p>
             <div id="bg-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload background image by clicking or dropping a file">
               <input type="file" id="bg-file-input" accept="image/*" class="sr-only">
@@ -555,7 +572,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Springer Elementary Marquee Suite &bull; 100% local in your browser &bull; <a href="index.html">Milestones</a> &bull; <a href="test.html">Test Your Image</a> &bull; <a href="studio.html">Create Your Slide</a></p>
+    <p>Springer Elementary Marquee Suite &bull; 100% local in your browser &bull; <a href="index.html">Templates</a> &bull; <a href="test.html">Test Image</a> &bull; <a href="studio.html">From Scratch</a></p>
   </footer>
 </body>
 </html>

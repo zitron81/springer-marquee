@@ -17,26 +17,43 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <div class="brand-group">
+      <a href="index.html" class="brand-group">
         <div class="brand-mark" aria-hidden="true">
           <img id="brand-logo-img" alt="" width="36" height="33">
         </div>
         <div>
-          <h1>Test Your Image</h1>
-          <p class="subtitle">Preview an existing Canva, ChatGPT, or Gemini image on a 256×96 sign mock-up</p>
+          <div class="brand-title">Springer Elementary Marquee</div>
+          <p class="subtitle">Design, preview, or test exact 256×96 LED sign slides &bull; $20 PTA Milestones</p>
         </div>
-      </div>
-      <div class="header-actions">
-        <nav class="site-nav" aria-label="Primary">
-          <a href="index.html" class="nav-link">Milestones</a>
-          <a href="test.html" class="nav-link is-active" aria-current="page">Test Your Image</a>
-          <a href="studio.html" class="nav-link">Create Your Slide</a>
-        </nav>
-      </div>
+      </a>
+      <nav class="site-nav" aria-label="Choose how to make your marquee slide">
+        <a href="index.html" class="mode-tab">
+          <span class="mode-tab-head">
+            <span class="mode-tab-title">1. Quick Templates</span>
+            <span class="mode-tab-badge">Easiest</span>
+          </span>
+          <span class="mode-tab-desc">Pick a theme, enter a name &amp; optional photo</span>
+        </a>
+        <a href="test.html" class="mode-tab is-active" aria-current="page">
+          <span class="mode-tab-head">
+            <span class="mode-tab-title">2. Test an Image</span>
+            <span class="mode-tab-badge">Canva / AI</span>
+          </span>
+          <span class="mode-tab-desc">Preview a ChatGPT, Gemini, or Canva image</span>
+        </a>
+        <a href="studio.html" class="mode-tab">
+          <span class="mode-tab-head">
+            <span class="mode-tab-title">3. Build From Scratch</span>
+            <span class="mode-tab-badge">Full Editor</span>
+          </span>
+          <span class="mode-tab-desc">Custom fonts, drag/rotate, stickers &amp; QR</span>
+        </a>
+      </nav>
     </div>
   </header>
 
   <main class="workspace store-workspace">
+    <h1 class="sr-only">Test Your Image on the Springer Marquee</h1>
     <!-- LIVE LED SIGN PREVIEW -->
     <section class="card preview-card" aria-label="Live marquee test preview">
       <div class="preview-toolbar">
@@ -201,7 +218,7 @@
         <ul class="tips-list">
           <li><strong>Best Canvas Size (Canva / Slides):</strong> <code>1024 × 384 px</code> or <code>2560 × 960 px</code> (exact 8:3 wide banner).</li>
           <li><strong>Keep Text Huge &amp; Bold:</strong> Stick to 3–8 short words with high contrast against the background.</li>
-          <li><strong>Need a QR Code?</strong> Unaligned QR codes from Canva can blur on LEDs — use <a href="studio.html">Create Your Slide (5. QR Code)</a> for a pixel-locked QR code that scans instantly.</li>
+          <li><strong>Need a QR Code?</strong> Unaligned QR codes from Canva can blur on LEDs — use <a href="studio.html">From Scratch (5. QR Code)</a> for a pixel-locked QR code that scans instantly.</li>
         </ul>
 
         <div class="copy-helper-box ai-prompt-box">
@@ -231,7 +248,7 @@
             Pay $20 on PayBee ↗
           </a>
           <a href="index.html" class="btn btn-outline">
-            Build a Milestone Slide →
+            Use a Quick Template →
           </a>
         </div>
       </div>
@@ -239,7 +256,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Springer Elementary Marquee Suite &bull; 100% local in your browser &bull; <a href="index.html">Milestones</a> &bull; <a href="test.html">Test Your Image</a> &bull; <a href="studio.html">Create Your Slide</a></p>
+    <p>Springer Elementary Marquee Suite &bull; 100% local in your browser &bull; <a href="index.html">Templates</a> &bull; <a href="test.html">Test Image</a> &bull; <a href="studio.html">From Scratch</a></p>
   </footer>
 </body>
 </html>
